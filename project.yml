@@ -75,11 +75,14 @@ packages:
   # 变成 GitHub。xvan.6 之后 fork 自己加的也一起进来:没写语言的代码块默认不猜语言(highlight.js 挨个
   # 试 60 行要 0.3~0.6 秒)、表格拖选单元格与行列手柄(`TableInteractionStyle`,默认开)、`$$…$$` 编辑时
   # 下方实时预览(默认开)、行内公式不再被裁、公式里的中文能画出来。
+  # 0.15.0-xvan.2(同日):宽表格用触控板横向一划松手就停、没有惯性 —— 表格按单个事件判断交给谁滚,
+  # 手指刚接触 / 抬起的事件没有位移、被交给整篇文档,表格看不到手势结束就丢了惯性。改为一次手势按
+  # 第一次位移定方向、从头到尾交给同一方;鼠标滚轮照旧一格一格判断。
   # 按 revision 锁 commit,不按 tag —— tag 可移动,这里要的是可复现。
   # 上游合并或发新版后应尽快切回 url: https://github.com/nodes-app/swift-markdown-engine
   MarkdownEngine:
     url: https://github.com/xVanTuring/swift-markdown-engine
-    revision: "0e7bd1de042617775c7cbd4a395abf10f78af309"   # tag 0.15.0-xvan.1
+    revision: "79c3dd25b6e12fc7d4830cde9cb882506a29588f"   # tag 0.15.0-xvan.2
 
 settings:
   base:
