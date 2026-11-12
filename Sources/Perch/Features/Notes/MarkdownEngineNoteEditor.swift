@@ -10,8 +10,8 @@ import MarkdownEngineLatex
 /// 的切换,也不需要双击进编辑态。早先基于 Textual 的双态编辑器(以及那个实验性
 /// 开关)已移除。
 ///
-/// 代码高亮 / LaTeX 用 engine 自带的 turnkey bridge(`HighlighterSwiftBridge`
-/// 走 HighlighterSwift,`SwiftMathBridge` 走 SwiftMath),不用我们这边自己写
+/// 代码高亮 / LaTeX 用 engine 自带的 turnkey bridge(`HighlightJSBridge`
+/// 走内置 highlight.js,`SwiftMathBridge` 走 SwiftMath),不用我们这边自己写
 /// adapter。两个 bridge 都是 class:内部有缓存 + KVO/通知观察者,**必须建一次
 /// 全局共享**,否则每次 SwiftUI 重算 `body` 都重建,缓存清空、观察者泄漏。
 struct MarkdownEngineNoteEditor: View {
@@ -33,9 +33,9 @@ struct MarkdownEngineNoteEditor: View {
     /// 订阅它是为了让编辑器重新渲染、引擎重新取图。见 NoteImageProvider。
     @ObservedObject private var images = NoteImageProvider.shared
 
-    /// engine 服务的全局单例。HighlighterSwift 走 JavaScriptCore、SwiftMath 有
+    /// engine 服务的全局单例。highlight.js 走 JavaScriptCore、SwiftMath 有
     /// 渲染缓存,建一次全 app 复用最划算;两者都自带 light/dark 自动跟随。
-    private static let sharedHighlighter = HighlighterSwiftBridge()
+    private static let sharedHighlighter = HighlightJSBridge()
     private static let sharedLatex = SwiftMathBridge()
 
     /// 右键「格式」菜单 + 它的通知名。引擎已不再自带这个菜单,见 NoteFormatMenu。

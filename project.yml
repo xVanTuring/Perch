@@ -29,9 +29,9 @@ packages:
   # 便签编辑器后端。上游有 semver tag,这里锁定确切版本:0.x 阶段小版本甚至补丁
   # 版本都可能带破坏性变更(见其 CHANGELOG.md),升级前先读,不要放宽成 from。三个 product:
   #   - MarkdownEngine          核心 TextKit2 编辑器(零外部依赖)
-  #   - MarkdownEngineCodeBlocks  HighlighterSwift 代码高亮 turnkey bridge
-  #   - MarkdownEngineLatex       SwiftMath LaTeX turnkey bridge
-  # 后两者把 HighlighterSwift / SwiftMath 作为传递依赖带进来。
+  #   - MarkdownEngineCodeBlocks  代码高亮 turnkey bridge(0.15.0 起是内置 highlight.js 的
+  #                               `HighlightJSBridge`,不再依赖 HighlighterSwift)
+  #   - MarkdownEngineLatex       SwiftMath LaTeX turnkey bridge(SwiftMath 作为传递依赖带进来)
   #
   # ⚠️ 暂时指向 fork,不是上游。上游 0.13.0 把图片引用的 UUID 藏在 `.wikiLinkID`
   # 文本属性上,正文里只留 `![[名称]]`。那个属性只在这段文字还能解析成 embed 时
@@ -67,11 +67,19 @@ packages:
   # = false):Markdown 源码要直引号,打 `'` `"` 不再被换成弯引号。Perch 用的就是引擎默认值
   # (没在别处覆盖),升级即生效。另外 `"` `'` 也进了 xvan.4 那套「选中文字后打标记包起来」
   # 的集合。
+  # 0.15.0-xvan.1(2026-11-12)从 xvan.5 升上来:fork 的 `xvan` 分支 rebase 到上游 main(0.15.0 之后
+  # 14 个提交)。上游带来的:切换便签后 ⌘Z 照常可用、两条正文相同的便签(比如两条空便签)之间切换
+  # 不再卡在旧文档上、切回便签恢复选区与滚动位置;macOS 27 上 Writing Tools 的几处崩溃修复;复制粘贴
+  # 保留链接 id(上游自己做了,fork 原来那份去掉,`keepsIDInSource` 已接到上游的粘贴 / 拖入 / Writing
+  # Tools 路径上)。不兼容改动:`HighlighterSwiftBridge` 换成 `HighlightJSBridge`,默认配色从 atom-one
+  # 变成 GitHub。xvan.6 之后 fork 自己加的也一起进来:没写语言的代码块默认不猜语言(highlight.js 挨个
+  # 试 60 行要 0.3~0.6 秒)、表格拖选单元格与行列手柄(`TableInteractionStyle`,默认开)、`$$…$$` 编辑时
+  # 下方实时预览(默认开)、行内公式不再被裁、公式里的中文能画出来。
   # 按 revision 锁 commit,不按 tag —— tag 可移动,这里要的是可复现。
   # 上游合并或发新版后应尽快切回 url: https://github.com/nodes-app/swift-markdown-engine
   MarkdownEngine:
     url: https://github.com/xVanTuring/swift-markdown-engine
-    revision: "85435e489e30f658df4751f33b5aa101990546e8"   # tag 0.14.0-xvan.5
+    revision: "0e7bd1de042617775c7cbd4a395abf10f78af309"   # tag 0.15.0-xvan.1
 
 settings:
   base:
