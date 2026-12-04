@@ -188,6 +188,10 @@ struct ManagerView: View {
                     Button(L.t(.managerExportAllMarkdown)) { exportAllMarkdown() }
                     Divider()
                     Button(L.t(.managerImportSQLite)) { importAllSQLite() }
+                    // 整库清空。原在设置 → 通用,跟偏好开关挨着太容易误点;放到
+                    // 这里的最底下,紧挨着导出备份,二次确认见 clearAllContent。
+                    Divider()
+                    Button(L.t(.managerClearAll), role: .destructive) { clearAllContent() }
                 } label: {
                     Label(L.t(.managerDataMenu), systemImage: "ellipsis.circle")
                 }
@@ -302,13 +306,11 @@ struct ManagerView: View {
                let id = selection.first,
                let note = allNotes.first(where: { $0.id == id && !$0.isDeleted }) {
                 NoteDetailView(note: note, floating: floating)
-                    // 关键:强制按 note.id 绑定详情子树 identity。
-                    // 管理页全程复用同一棵 SwiftUI 树 + 同一个编辑器实例,
-                    // 底层 swift-markdown-engine 的 NSTextView Coordinator 只在
-                    // makeCoordinator 时捕获一次回写 binding、updateNSView 从不刷新它。
-                    // 少了这个 .id,切到笔记 B 后打字会经「仍指向笔记 A」的旧 binding
-                    // 写回 → 覆盖 A 的正文(串笔记 + A 丢失)。加上 .id 后切 note 会重建
-                    // 子树 → 重新 makeCoordinator → 回写 binding 对准当前笔记。
+                    // 按 note.id 绑定详情子树 identity:切到另一条便签时整个编辑器重建,
+                    // 撤销历史、查找状态、滚动位置都从新便签开始,不会带着上一条的。
+                    // (旧引擎时代这里还防过「回写 binding 指向上一条便签」的串笔记 bug;
+                    // 现在 MarkdownEngineNoteEditor 每次 updateNSView 都换新 binding,
+                    // 这个 .id 仍然留着。)
                     .id(note.id)
             } else if selection.count > 1 {
                 ContentUnavailableView(
@@ -436,6 +438,34 @@ struct ManagerView: View {
         } else {
             ioAlert(L.t(.importSQLiteFailed))
         }
+    }
+
+    /// 清空全部内容。强二次确认 —— `.critical` NSAlert,清空键标 destructive
+    /// 外观且不绑回车,回车落在「取消」(安全默认),贴合 macOS 破坏性操作规范。
+    /// 确认后走 FloatingNotesRegistry.clearAll(同步关浮窗 + 下一 tick 删库),
+    /// 再弹完成提示。
+    private func clearAllContent() {
+        let counts = floating.contentCounts(in: context)
+
+        let alert = NSAlert()
+        alert.alertStyle = .critical
+        alert.messageText = L.t(.managerClearAllConfirmTitle)
+        alert.informativeText = L.t(.managerClearAllConfirmMsg, counts.notes, counts.groups)
+        // 开着同步时,删除会同步到所有 Mac(每条都写删除标记),一定要说出来。
+        if SyncConfig.isEnabled {
+            alert.informativeText += "\n\n" + L.t(.managerClearAllSyncWarning)
+        }
+        let clear = alert.addButton(withTitle: L.t(.managerClearAllConfirmButton))
+        clear.hasDestructiveAction = true
+        clear.keyEquivalent = ""          // 不做回车默认,防误删
+        let cancel = alert.addButton(withTitle: L.t(.cancel))
+        cancel.keyEquivalent = "\r"       // 回车 = 取消(安全默认)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
+        // 选中的便签马上就没了,先清掉选择,详情区别再拿着它。
+        selection = []
+        let deleted = floating.clearAll(in: context)
+        ioAlert(L.t(.managerClearAllDone, deleted.notes, deleted.groups))
     }
 
     /// 整库 IO 完成提示。跟 AppDelegate.showCompletionAlert 同款,让用户确知

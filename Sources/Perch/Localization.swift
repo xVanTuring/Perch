@@ -104,10 +104,10 @@ enum LocKey: String {
     case statusClickShowMenu, statusClickOpenManager
     case generalManagerDockIcon, generalManagerDockIconDesc
     // General → 数据(危险区:清空全部内容)
-    case generalDataSection, generalClearAll, generalClearAllDesc
-    case generalClearAllConfirmTitle, generalClearAllConfirmMsg, generalClearAllConfirmButton
-    case generalClearAllSyncWarning
-    case generalClearAllDone
+    case generalDataSection, managerClearAll
+    case managerClearAllConfirmTitle, managerClearAllConfirmMsg, managerClearAllConfirmButton
+    case managerClearAllSyncWarning
+    case managerClearAllDone
     // General → 数据(仅 DEBUG:演示数据填充)
     case generalFillDemo, generalFillDemoDesc, generalFillDemoDone
 
@@ -133,8 +133,6 @@ enum LocKey: String {
     // Settings Notes
     case notesDefaultColor, notesDefaultColorRandom, notesFontSize, notesDefaultSize
     case noteSizeSmall, noteSizeMedium, noteSizeLarge
-    case notesTaskCheckboxAutoSpace, notesTaskCheckboxAutoSpaceDesc
-    case notesTablesInPlace, notesTablesInPlaceDesc
 
     // Settings iCloud Sync
     case iCloudEnable, iCloudEnableDesc
@@ -219,11 +217,7 @@ enum LocKey: String {
     // 编辑器右键「格式」菜单(见 NoteFormatMenu)
     case editorFormat, editorBold, editorItalic, editorHighlight
     case editorHeading, editorLists, editorBullet, editorNumbered
-
-    // 表格单元格右键菜单(见 TableEditMenu)
-    case tableInsertRowAbove, tableInsertRowBelow, tableMoveRowUp, tableMoveRowDown, tableDeleteRow
-    case tableInsertColumnLeft, tableInsertColumnRight, tableMoveColumnLeft, tableMoveColumnRight, tableDeleteColumn
-    case tableAlignLeft, tableAlignCenter, tableAlignRight
+    case editorCopyImage
 
     // File menu IO(md/txt 文件 → 新便签)
     case fileImport
@@ -256,6 +250,8 @@ enum LocKey: String {
     // 便签的图片面板
     case noteImagesButton, noteImagesTitle, noteImagesEmpty
     case noteImagesInNote, noteImagesInsert, noteImagesInsertHelp
+    case noteImagesUsedElsewhere, noteImagesDeleteHelp, noteImagesCleanUp, noteImagesCleanUpHelp
+    case noteImagesDeleteOneTitle, noteImagesDeleteManyTitle, noteImagesDeleteMessage
 }
 
 /// 字符串查找器。`L.t(.foo)` 取无参数版本;`L.t(.foo, args)` 取 `String(format:)` 版本。
@@ -355,13 +351,12 @@ enum L {
         .generalTrashRetention: "Keep deleted notes for %d days",
         .generalTrashRetentionDesc: "Notes in Trash are permanently removed after this many days. Range 7-365.",
         .generalDataSection: "Data",
-        .generalClearAll: "Clear All Content…",
-        .generalClearAllDesc: "Permanently deletes every note (including Archive and Trash) and every group. Settings are kept. This cannot be undone — export a backup first via Manage All Notes → Data.",
-        .generalClearAllConfirmTitle: "Clear all content?",
-        .generalClearAllSyncWarning: "⚠️ Sync is on: everything will also be deleted on your other Macs.",
-        .generalClearAllConfirmMsg: "This permanently deletes all %d note(s) and %d group(s), including Archive and Trash. This cannot be undone.\n\nConsider exporting a backup first (Manage All Notes → Data).",
-        .generalClearAllConfirmButton: "Clear Everything",
-        .generalClearAllDone: "Cleared: deleted %d note(s) and %d group(s).",
+        .managerClearAll: "Clear All Content…",
+        .managerClearAllConfirmTitle: "Clear all content?",
+        .managerClearAllSyncWarning: "⚠️ Sync is on: everything will also be deleted on your other Macs.",
+        .managerClearAllConfirmMsg: "This permanently deletes all %d note(s) and %d group(s), including Archive and Trash. This cannot be undone.\n\nConsider exporting a backup first (Data → Export All Notes (SQLite)…).",
+        .managerClearAllConfirmButton: "Clear Everything",
+        .managerClearAllDone: "Cleared: deleted %d note(s) and %d group(s).",
         .generalFillDemo: "Fill Demo Data",
         .generalFillDemoDesc: "Debug builds only. Inserts a batch of sample notes and groups (English) spanning active, pinned, archived, and trashed states. Press repeatedly to accumulate.",
         .generalFillDemoDone: "Added %d demo note(s) and %d group(s).",
@@ -407,10 +402,6 @@ enum L {
         .notesDefaultColorRandom: "Random (a new color each note)",
         .notesFontSize: "Editor font size",
         .notesDefaultSize: "Default window size",
-        .notesTaskCheckboxAutoSpace: "Complete task checkboxes as you type",
-        .notesTaskCheckboxAutoSpaceDesc: "Typing “- [” completes the checkbox as “- [ ] ” right away — no closing bracket needed — and leaves the caret after the space.",
-        .notesTablesInPlace: "Edit table cells in place",
-        .notesTablesInPlaceDesc: "Click a cell of a table to edit its Markdown right there — the table stays rendered. Off shows the table's source while the caret is inside it.",
         .noteSizeSmall: "Small (240×240)",
         .noteSizeMedium: "Medium (280×280)",
         .noteSizeLarge: "Large (360×360)",
@@ -576,13 +567,7 @@ enum L {
         .editorHighlight: "Highlight",
         .editorHeading: "Heading", .editorLists: "Lists",
         .editorBullet: "Bullet", .editorNumbered: "Numbered",
-        .tableInsertRowAbove: "Insert Row Above", .tableInsertRowBelow: "Insert Row Below",
-        .tableMoveRowUp: "Move Row Up", .tableMoveRowDown: "Move Row Down",
-        .tableDeleteRow: "Delete Row",
-        .tableInsertColumnLeft: "Insert Column Left", .tableInsertColumnRight: "Insert Column Right",
-        .tableMoveColumnLeft: "Move Column Left", .tableMoveColumnRight: "Move Column Right",
-        .tableDeleteColumn: "Delete Column",
-        .tableAlignLeft: "Align Left", .tableAlignCenter: "Align Center", .tableAlignRight: "Align Right",
+        .editorCopyImage: "Copy Image",
         .fileImport: "Import…",
         .fileImportDone: "Imported %d note(s).",
         .managerDataMenu: "Data",
@@ -631,7 +616,14 @@ enum L {
         .noteImagesEmpty: "No images in this note yet.",
         .noteImagesInNote: "Already in the note",
         .noteImagesInsert: "Insert",
-        .noteImagesInsertHelp: "Add a reference to this image at the end of the note"
+        .noteImagesInsertHelp: "Add a reference to this image at the end of the note",
+        .noteImagesUsedElsewhere: "Used in another note",
+        .noteImagesDeleteHelp: "Delete this image — no note uses it",
+        .noteImagesCleanUp: "Clean Up Unused",
+        .noteImagesCleanUpHelp: "Delete the images in this list that no note uses",
+        .noteImagesDeleteOneTitle: "Delete this unused image?",
+        .noteImagesDeleteManyTitle: "Delete %d unused images?",
+        .noteImagesDeleteMessage: "No note uses them, including notes in Trash and Archive. This can't be undone, and with sync on they are deleted on your other Macs too."
     ]
 
 
@@ -1091,13 +1083,12 @@ private static let ja: [LocKey: String] = [
         .generalTrashRetention: "回收站保留 %d 天",
         .generalTrashRetentionDesc: "进入回收站的便签超过设定天数后会被永久删除。范围 7-365 天。",
         .generalDataSection: "数据",
-        .generalClearAll: "清空全部内容…",
-        .generalClearAllDesc: "永久删除全部便签(含归档与回收站)和全部分组,设置/偏好保留。无法撤销 —— 建议先在「管理所有便签 → 数据」导出备份。",
-        .generalClearAllConfirmTitle: "清空全部内容?",
-        .generalClearAllSyncWarning: "⚠️ 同步已开启：其他 Mac 上的这些内容也会一起被删除。",
-        .generalClearAllConfirmMsg: "这将永久删除全部 %d 条便签和 %d 个分组(含归档与回收站),无法撤销。\n\n建议先在「管理所有便签 → 数据」导出备份。",
-        .generalClearAllConfirmButton: "清空全部",
-        .generalClearAllDone: "已清空:删除了 %d 条便签和 %d 个分组。",
+        .managerClearAll: "清空全部内容…",
+        .managerClearAllConfirmTitle: "清空全部内容?",
+        .managerClearAllSyncWarning: "⚠️ 同步已开启：其他 Mac 上的这些内容也会一起被删除。",
+        .managerClearAllConfirmMsg: "这将永久删除全部 %d 条便签和 %d 个分组(含归档与回收站),无法撤销。\n\n建议先用「数据 → 导出全部便签 (SQLite)…」导出备份。",
+        .managerClearAllConfirmButton: "清空全部",
+        .managerClearAllDone: "已清空:删除了 %d 条便签和 %d 个分组。",
         .generalFillDemo: "填充演示数据",
         .generalFillDemoDesc: "仅 Debug 构建。插入一批示例便签和分组(英文),覆盖活跃、置顶、归档、回收站等状态。可多次点击累积。",
         .generalFillDemoDone: "已添加 %d 条演示便签和 %d 个分组。",
@@ -1143,10 +1134,6 @@ private static let ja: [LocKey: String] = [
         .notesDefaultColorRandom: "随机(每张便签换一个颜色)",
         .notesFontSize: "编辑器字号",
         .notesDefaultSize: "默认窗口尺寸",
-        .notesTaskCheckboxAutoSpace: "自动补全任务复选框",
-        .notesTaskCheckboxAutoSpaceDesc: "输入「- [」就直接补成「- [ ] 」,不用再打右括号,光标停在空格后。",
-        .notesTablesInPlace: "表格原地编辑",
-        .notesTablesInPlaceDesc: "点表格单元格直接改它的 Markdown,表格保持渲染。关掉后光标进表格会回落到源码。",
         .noteSizeSmall: "小 (240×240)",
         .noteSizeMedium: "中 (280×280)",
         .noteSizeLarge: "大 (360×360)",
@@ -1312,13 +1299,7 @@ private static let ja: [LocKey: String] = [
         .editorHighlight: "高亮",
         .editorHeading: "标题", .editorLists: "列表",
         .editorBullet: "无序列表", .editorNumbered: "有序列表",
-        .tableInsertRowAbove: "在上方插入行", .tableInsertRowBelow: "在下方插入行",
-        .tableMoveRowUp: "上移本行", .tableMoveRowDown: "下移本行",
-        .tableDeleteRow: "删除本行",
-        .tableInsertColumnLeft: "在左侧插入列", .tableInsertColumnRight: "在右侧插入列",
-        .tableMoveColumnLeft: "左移本列", .tableMoveColumnRight: "右移本列",
-        .tableDeleteColumn: "删除本列",
-        .tableAlignLeft: "左对齐", .tableAlignCenter: "居中", .tableAlignRight: "右对齐",
+        .editorCopyImage: "拷贝图片",
         .fileImport: "导入…",
         .fileImportDone: "已导入 %d 条便签。",
         .managerDataMenu: "数据",
@@ -1367,6 +1348,13 @@ private static let ja: [LocKey: String] = [
         .noteImagesEmpty: "这条便签还没有图片。",
         .noteImagesInNote: "已在正文中",
         .noteImagesInsert: "插入",
-        .noteImagesInsertHelp: "在笔记末尾插入这张图片的引用"
+        .noteImagesInsertHelp: "在笔记末尾插入这张图片的引用",
+        .noteImagesUsedElsewhere: "别的便签在用",
+        .noteImagesDeleteHelp: "删除这张图片(没有便签在用)",
+        .noteImagesCleanUp: "清理未使用",
+        .noteImagesCleanUpHelp: "删除列表里没有便签在用的图片",
+        .noteImagesDeleteOneTitle: "删除这张未使用的图片?",
+        .noteImagesDeleteManyTitle: "删除 %d 张未使用的图片?",
+        .noteImagesDeleteMessage: "没有便签在用它们(回收站、归档里的也算在内)。删除后无法恢复;开着同步时,其他 Mac 上也会删掉。"
     ]
 }

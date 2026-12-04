@@ -9,6 +9,64 @@
     <language>en</language>
     <!-- BEGIN-ITEMS (release.sh inserts new entries here, newest first) -->
     <item>
+      <title>v2.12.0</title>
+      <pubDate>Fri, 04 Dec 2026 07:20:49 +0000</pubDate>
+      <sparkle:version>31</sparkle:version>
+      <sparkle:shortVersionString>2.12.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <description xml:lang="en"><![CDATA[
+<h4>New editor</h4>
+<p>Notes are now edited with a new Markdown engine of our own (markdown-engine-native). Your notes are unchanged — the Markdown text stays exactly as written. Code highlighting, formulas and tables are built in.</p>
+<h4>Added</h4>
+<ul>
+<li><strong>Merge table cells</strong> — right-click a cell: Merge Right, Merge Down, Unmerge Cells (written the Obsidian Sheets way: <code>&lt;</code> merges into the left cell, <code>^</code> into the one above).</li>
+<li><strong>Copy Image</strong> — right-click an image in a note to copy the picture itself, ready to paste into Preview, a chat or another app.</li>
+<li><strong>Delete unused images</strong> — the Images panel (Manager toolbar) shows a delete button for images no note uses any more, and <em>Clean Up Unused</em> removes them all at once. Images still used by another note, including notes in Trash and Archive, are never offered.</li>
+<li><strong>Drag images in</strong> — drop image files from Finder straight into a note.</li>
+<li><strong>Paste from the web or Word as Markdown</strong> — headings, lists, links and tables keep their structure.</li>
+<li><strong>Fold headings</strong> — right-click → Fold All Headings / Unfold All Headings.</li>
+</ul>
+<h4>Improved</h4>
+<ul>
+<li><strong>Find in note (⌘F) searches what you see</strong>: a phrase across formatting is found (<code>hello <strong>world</strong></code> for “hello world”), matches inside tables are highlighted, and link addresses and hidden markers no longer count as matches.</li>
+<li>Table headers, code blocks and dividers take on the sticky's own colour instead of a grey block, in light and dark mode.</li>
+<li>In a table where one cell wraps over several lines, clicking anywhere in a shorter cell of the same row puts the caret there.</li>
+</ul>
+<h4>Changed</h4>
+<ul>
+<li>Table cells are always edited in place, and the two editor switches in Settings → Notes (task checkbox completion, in-place table editing) are gone.</li>
+<li>Images from the web are no longer kept in a disk cache: they load again after Perch restarts and need a connection.</li>
+</ul>
+<p><a href="https://github.com/xVanTuring/Perch/releases/tag/v2.12.0">View full release on GitHub →</a></p>
+      ]]></description>
+      <description xml:lang="zh"><![CDATA[
+<h4>全新编辑器</h4>
+<p>便签换成了自家开发的 Markdown 引擎(markdown-engine-native)。便签内容不受影响 —— Markdown 原文一个字都不改。代码高亮、公式、表格都是引擎自带的。</p>
+<h4>新增</h4>
+<ul>
+<li><strong>合并单元格</strong> —— 右键单元格:向右合并、向下合并、拆分单元格(写法同 Obsidian 的 Sheets 插件:<code>&lt;</code> 并入左边一格,<code>^</code> 并入上面一格)。</li>
+<li><strong>拷贝图片</strong> —— 在便签里的图片上右键,把图片本身拷进剪贴板,可以直接贴进预览、聊天软件等。</li>
+<li><strong>删除没用的图片</strong> —— 管理窗口工具栏的「图片」面板里,没有便签在用的图片有删除按钮,「清理未使用」一次全部删掉。别的便签(包括回收站、归档里的)还在用的图片不会出现删除按钮。</li>
+<li><strong>拖入图片</strong> —— 从访达把图片文件直接拖进便签。</li>
+<li><strong>从网页、Word 粘贴自动转成 Markdown</strong> —— 标题、列表、链接、表格的结构都保留。</li>
+<li><strong>折叠标题</strong> —— 右键 → 折叠全部标题 / 展开全部标题。</li>
+</ul>
+<h4>改进</h4>
+<ul>
+<li><strong>便签内查找(⌘F)按看得见的文字找</strong>:跨格式的词组能找到(<code>hello <strong>world</strong></code> 搜「hello world」),表格里的匹配也会高亮,链接地址和隐藏的标记不再算作匹配。</li>
+<li>表头、代码块、分隔线跟着便签自己的颜色走,不再是一块灰色,深色、浅色模式都一样。</li>
+<li>表格里有一格文字折成好几行时,点同一行其他矮格子的任何位置,光标都能进去。</li>
+</ul>
+<h4>变更</h4>
+<ul>
+<li>表格单元格始终原地编辑,「设置 → 便签」里的两个编辑器开关(任务复选框自动补全、表格原地编辑)已去掉。</li>
+<li>网络图片不再缓存到磁盘:Perch 重启后要重新下载,需要联网。</li>
+</ul>
+<p><a href="https://github.com/xVanTuring/Perch/releases/tag/v2.12.0">在 GitHub 查看完整更新 →</a></p>
+      ]]></description>
+      <enclosure url="https://github.com/xVanTuring/Perch/releases/download/v2.12.0/Perch-2.12.0.zip" length="13234569" type="application/octet-stream" sparkle:edSignature="YSecxWlQieJUYVkUdXUlzRWLyZvYk+2KW9hv+rEwp5Yc8xPPCqb97G5wWzXaGFxUrB/TA3g+T3pQjMjlRaE0CA==" />
+    </item>
+    <item>
       <title>v2.11.0</title>
       <pubDate>Sat, 07 Nov 2026 09:52:19 +0000</pubDate>
       <sparkle:version>30</sparkle:version>

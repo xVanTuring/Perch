@@ -200,6 +200,13 @@ if [[ -n "$NOTES_FILE" ]]; then
     [[ -f "$NOTES_FILE" ]] || { echo "ERROR: --notes-file not found: $NOTES_FILE" >&2; exit 1; }
 fi
 
+# Markdown engine (markdown-engine-native): check out the pinned tag into
+# build/mdcore/src and build its xcframework. Must run before xcodegen /
+# xcodebuild — Xcode resolves the local package and needs the xcframework to
+# exist already. A no-op in a second or two when nothing changed.
+echo "==> Preparing Markdown engine (scripts/build-mdcore.sh)"
+bash scripts/build-mdcore.sh
+
 # Make sure .xcodeproj exists (gitignored, so a fresh clone won't have it).
 # At this point project.yml is unchanged, so Info.plist will round-trip
 # without producing a diff.

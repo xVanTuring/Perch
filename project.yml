@@ -25,53 +25,17 @@ packages:
   Sparkle:
     url: https://github.com/sparkle-project/Sparkle.git
     from: "2.9.1"
-  # WYSIWYG Markdown 引擎(上游 nodes-app/swift-markdown-engine)—— 全 app 唯一的
-  # 便签编辑器后端。上游有 semver tag,这里锁定确切版本:0.x 阶段小版本甚至补丁
-  # 版本都可能带破坏性变更(见其 CHANGELOG.md),升级前先读,不要放宽成 from。三个 product:
-  #   - MarkdownEngine          核心 TextKit2 编辑器(零外部依赖)
-  #   - MarkdownEngineCodeBlocks  HighlighterSwift 代码高亮 turnkey bridge
-  #   - MarkdownEngineLatex       SwiftMath LaTeX turnkey bridge
-  # 后两者把 HighlighterSwift / SwiftMath 作为传递依赖带进来。
-  #
-  # ⚠️ 暂时指向 fork,不是上游。上游 0.13.0 把图片引用的 UUID 藏在 `.wikiLinkID`
-  # 文本属性上,正文里只留 `![[名称]]`。那个属性只在这段文字还能解析成 embed 时
-  # 才活着 —— 删一个括号、整段改名、复制这一行,UUID 就没了,而且找不回来:图片
-  # 还在 Core Data 里,但没有任何东西叫得出它。
-  # fork 的修复(上游 PR #185、#186,还没合并):
-  #   - 修了三条会丢 UUID 的编辑路径(名字开头插字符 / 整段改名 / 复制剪切)
-  #   - 加了 `ImageEmbedStyle.keepsIDInSource`,把 UUID 留在正文里,从根上去掉
-  #     这个旁路通道(Perch 在 MarkdownEngineNoteEditor 里打开了它)
-  #   - 粘贴的链接直接显示成展示形式;开了 keepsIDInSource 时图片 embed 粘贴后原样保留 UUID
-  # 2026-10-11 起用 fork 的 `xvan` 分支(和 UniReader 共用,原 perch/wikilink-id-survival
-  # 分支不再更新):上游 main(0.14.0 之后 3 个提交)+ 上面的修复 + UniReader 的行内公式 /
-  # 代码块选区 / SwiftMath 断言修复。跑通上游全部测试和 fork 新增的测试。
-  # 0.14.0-xvan.2 在此之上加了两个可关的编辑开关(Perch 接到 Settings → 便签):
-  #   - `ListStyle.autoSpaceTaskCheckbox`(默认开):在列表标记后打 `[` 直接补成 `- [ ] `,
-  #     光标落在空格后(xvan.4 起一个键就够;auto-close pairs 关掉时才还要补 `]`)。
-  #   - `MarkdownEditorConfiguration.editsTablesInPlace`(默认开):点表格单元格原地编辑
-  #     它的 Markdown,表格保持渲染;Tab / 方向键换格、Esc 退出。
-  #     这两个字段 wrapper 的 updateNSView 现在都会同步进 textView,翻开关立刻生效。
-  #     (xvan.2 / xvan.3 时 `editsTablesInPlace` 不同步,Perch 用 `.id` 重建编辑器顶了
-  #     一阵;xvan.4 补上了同步,那个 workaround 已删。)
-  # 0.14.0-xvan.3 把表格的右键菜单交给使用方:引擎不再带菜单,也不再带那套 en/zh-Hans
-  # 资源 —— 模块内的资源包是按**宿主 App** 的本地化解析的,而 Perch.app 没有任何 .lproj,
-  # 所以引擎自己出的标题永远解析成英文,跟不了 Perch 自己的语言设置。现在单元格里右键走
-  # `onTableCellContextMenu` 钩子,拿 `TableCellMenuContext` 自己建菜单;Perch 的 13 个
-  # 动作标题在 `Features/Notes/TableEditMenu.swift`,用 `L.t` 出语言。
-  # 0.14.0-xvan.4 修了三处:上面那条 `editsTablesInPlace` 的运行时同步;单元格里打字不再
-  # 闪一下换行(先把编辑器横向撑开,写回文档后才让列变宽);宽表格内部滚动时单元格编辑器
-  # 跟着滚。顺带把 auto-close pairs 做全了(受 `autoClosePairsEnabled` 管,Perch 没关):
-  # 手动打右括号会跳过已有的那个,选中文字后打左括号或 Markdown 标记
-  # (`( [ { = * _ ~ ` $`)会把选区包起来并保持选中,再打一次就套两层。
-  # 0.14.0-xvan.5 把「智能引号」默认关掉(`SpellCheckingPolicy.automaticQuoteSubstitution`
-  # = false):Markdown 源码要直引号,打 `'` `"` 不再被换成弯引号。Perch 用的就是引擎默认值
-  # (没在别处覆盖),升级即生效。另外 `"` `'` 也进了 xvan.4 那套「选中文字后打标记包起来」
-  # 的集合。
-  # 按 revision 锁 commit,不按 tag —— tag 可移动,这里要的是可复现。
-  # 上游合并或发新版后应尽快切回 url: https://github.com/nodes-app/swift-markdown-engine
-  MarkdownEngine:
-    url: https://github.com/xVanTuring/swift-markdown-engine
-    revision: "85435e489e30f658df4751f33b5aa101990546e8"   # tag 0.14.0-xvan.5
+  # 便签的 Markdown 引擎:自家的 markdown-engine-native(Rust 核心 + AppKit 视图的 Swift 包
+  # `MarkdownEngineNative`,GitHub markdown-engine-native/markdown-engine-native,和 UniReader 共用)。
+  # 2026-12 起替换了 swift-markdown-engine 的 fork(0.15.0-xvan.2,连同它带的 highlight.js /
+  # SwiftMath 两个 bridge)。代码着色、公式、表格编辑、查找都在引擎里。
+  # ⚠️ 本地路径引用一份**检出在钉住 tag 上**的干净源码:`bash scripts/build-mdcore.sh` 负责检出
+  # (版本号钉在那个脚本的 MDCORE_TAG)并编出包里 binaryTarget 要的
+  # CMarkdownEngineNative.xcframework(arm64 + x86_64)。Xcode 解析包时它就得在,所以
+  # **xcodegen / xcodebuild 之前先跑那个脚本**(release.sh 开头会自动跑)。
+  # 别把这里改成指向 ../markdown-engine-native 开发目录(那里有没发布的改动)。
+  MarkdownEngineNative:
+    path: build/mdcore/src
 
 settings:
   base:
@@ -124,12 +88,8 @@ targets:
       - package: KeyboardShortcuts
       - package: Sparkle
         product: Sparkle
-      - package: MarkdownEngine
-        product: MarkdownEngine
-      - package: MarkdownEngine
-        product: MarkdownEngineCodeBlocks
-      - package: MarkdownEngine
-        product: MarkdownEngineLatex
+      - package: MarkdownEngineNative
+        product: MarkdownEngineNative
     # 显式声明 scheme(以前靠 Xcode 自动生成):一旦有共享 scheme,Xcode 就不再自动
     # 生成,release.sh 用的 `-scheme Perch` 会找不到。测试挂在 Test 动作上:
     # `xcodebuild -scheme Perch test`。
@@ -152,8 +112,8 @@ targets:
       properties:
         CFBundleName: Perch
         CFBundleDisplayName: Perch
-        CFBundleShortVersionString: "2.11.0"
-        CFBundleVersion: "30"
+        CFBundleShortVersionString: "2.12.0"
+        CFBundleVersion: "31"
         CFBundlePackageType: APPL
         LSMinimumSystemVersion: "15.0"
         # 应用分类(便签 = 效率工具)。消除打包时 "No App Category is set" 警告,

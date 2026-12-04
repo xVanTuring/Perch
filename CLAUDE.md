@@ -7,6 +7,11 @@ xcodegen-managed Xcode project. macOS 15+, Swift 5.0, `LSUIElement = true`
 ## Build & run
 
 ```sh
+# Markdown engine: check out the pinned markdown-engine-native tag into
+# build/mdcore/src and build its xcframework. Run before xcodegen/xcodebuild
+# (first run clones from GitHub; later runs take a second or two).
+bash scripts/build-mdcore.sh
+
 # Regenerate Perch.xcodeproj from project.yml (after adding/moving files,
 # or pulling from a fresh checkout — .xcodeproj is gitignored).
 xcodegen
@@ -44,8 +49,8 @@ Sources/Perch/
 │  ├─ Floating/          # Sticky note windows (StickyPanel, FloatingNoteWindow,
 │  │                       StickyPalette)
 │  ├─ Notes/             # MarkdownEngineNoteEditor (the one editor), NoteFormatMenu
-│  │                       (right-click Format), TableEditMenu (right-click a table
-│  │                       cell), NoteFind (⌘F bar), Images/ (see "Note images")
+│  │                       (right-click Format), NoteFind (⌘F bar), Images/ (see
+│  │                       "Note images")
 │  ├─ Capture/           # Quick-capture window + Carbon global hotkey
 │  ├─ Manager/           # Centralized management window (NavigationSplitView)
 │  └─ Settings/          # NSTabViewController-based settings + SwiftUI tabs
@@ -53,6 +58,28 @@ Sources/Perch/
 ├─ Sync/Core/            # iCloud Drive sync: record format + merge rules (pure, tested)
 └─ Resources/            # Info.plist, entitlements
 ```
+
+## Markdown engine
+
+The note editor is `MarkdownEditorView` from **markdown-engine-native** (own project, shared
+with UniReader: Rust core + AppKit view, Swift package `MarkdownEngineNative`). It replaced the
+swift-markdown-engine fork in 2026-12. Perch's side is `Features/Notes/MarkdownEngineNoteEditor.swift`
+(SwiftUI wrapper, `NoteEditorLook` for page / colours / menu strings).
+
+- **Pinned by tag** in `scripts/build-mdcore.sh` (`MDCORE_TAG`); `project.yml` points at the
+  checkout `build/mdcore/src`. Upgrading = change that one line. Never point `path:` at
+  `../markdown-engine-native` (the development folder has unreleased changes).
+- **Needs Rust on the Mac**: `~/.cargo/bin/cargo` + targets `aarch64-apple-darwin` and
+  `x86_64-apple-darwin`. Cargo runs offline; missing crates → `scripts/fetch-deps.sh` in
+  `build/mdcore/src` (network — hand to the user).
+- The engine draws everything itself (no NSTextView): code highlighting, formulas, tables
+  (cell editing, merge, the table right-click menu), find, folding. Its menu words come from
+  `MDStrings.localize`, which Perch maps to its own language setting (`NoteEditorLook.installStrings`).
+- The editor's background is transparent (`.background` = 0): the sticky colour is drawn by SwiftUI.
+- The engine has no formatting commands: the right-click Format menu edits the Markdown with
+  `editor.replace(_:with:)` (`NoteFormatMenu`).
+- **Missing interface / wrong behaviour → ask the engine side** (the user's other session), don't
+  work around it in Perch.
 
 ## Architectural choices
 
@@ -212,8 +239,15 @@ in a short text or in the structured result itself.
 
 ## Note images
 
-Pasted images and `![alt](https://…)` images, rendered by the engine through one
-`EmbeddedImageProvider` (`NoteImageProvider`, `Features/Notes/Images/`).
+Pasted images and `![alt](https://…)` images. The engine asks its `MDImageLoader` for
+each image source; Perch's `resolve` (`NoteImageProvider`, `Features/Notes/Images/`) turns
+`name|UUID` into a file it writes from Core Data into
+`~/Library/Caches/tech.xvanturing.Perch/NoteImages/<UUID>.<ext>`, and returns web
+addresses as they are (the engine downloads them itself).
+
+The engine reads Perch's form only with `engine.wikiEmbedsAreImages = true` (v0.32.0+, set in
+`NoteEditorLook.configure` **before** `setText`): every `![[…]]` is an image whatever the name,
+a last `|300` / `|300x200` is the width, and the source handed to `resolve` is `name|UUID`.
 
 - **Reference in the note text**: `![[name|UUID]]` (engine-native; a trailing
   `|300` sets the display width). The UUID is the `NoteImage.id`. The raw text is
@@ -221,13 +255,13 @@ Pasted images and `![alt](https://…)` images, rendered by the engine through o
 - **Storage**: Core Data entity `NoteImage` (SchemaV5) with `data` on external binary
   storage, so it syncs through CloudKit as a CKAsset. There is **no relationship** to
   `Note` — references live only in the text. `ownerNoteID` is a cleanup hint, not a key.
-- **Remote images** (`RemoteImageLoader`): https only (ATS blocks http), cached in
-  `~/Library/Caches/tech.xvanturing.Perch/RemoteImages`. The engine's image API is
-  synchronous, so a miss returns nil and the provider bumps `revision` when the
-  download lands; the editor observes it and the engine re-fetches.
-- **Paste** (`NoteImagePaste`, wired to the engine's `onPasteImage`): image files win;
-  a bitmap flavor counts only when the pasteboard has no real text (Excel cells carry
-  both) — a lone URL is not "text"; PDF flavors are ignored on purpose.
+- **Remote images**: loaded by the engine (in memory, no disk cache); https only (ATS blocks http).
+- **Late images**: a `NoteImage` merged in after the note (sync) → each editor that asked
+  for that UUID (`NoteImageProvider` logs UUID → sources in `resolve`) reloads just those
+  sources (`MDImageLoader.reload` + `refresh()`). UUIDs never asked aren't shown yet.
+- **Paste and drop** (`NoteImagePaste`, wired to the engine's `onPasteImageMarkdown`): the
+  engine decides what counts as an image (image files; a picture with no text or HTML next
+  to it) and Perch stores it and returns `![[name|UUID]]`.
 - **Cleanup happens only when a note is permanently deleted** — the four paths in
   `FloatingNotesRegistry` (`deletePermanently`, `emptyTrash`, `clearAll`,
   `purgeExpiredTrash`). Take `candidates(for:)` **before** deleting, call
@@ -251,50 +285,36 @@ Pasted images and `![alt](https://…)` images, rendered by the engine through o
   Names are not stored — `NoteImageStore.defaultName(for:fileExtension:)` rebuilds
   `Pasted image <createdAt>.png`, the same string the paste path writes, so a pasted
   screenshot comes back under its original name and an imported file does not.
-- **The UUID is not in the editor's buffer.** The engine keeps `![[name]]` in the text
-  view and parks `|UUID` on a `.wikiLinkID` text attribute, re-attaching it on every
-  writeback (`WikiLinkService.makeStorageState`). So the raw text you see on screen —
-  and anything derived from the buffer — has no UUID in it. Upstream 0.13.0 lost it on
-  three ordinary edits (insert at the start of a name, retype a whole name, copy/cut);
-  a lost UUID is unrecoverable, the image is still stored but nothing names it.
-  **`project.yml` therefore pins a fork**, `xVanTuring/swift-markdown-engine`
-  branch `xvan` (shared with UniReader; tags `<upstream version>-xvan.N`) — see the
-  comment there before upgrading the engine.
+  The panel also **deletes** images no note uses (not this note's text, not any other note
+  incl. Trash / Archive): a trash button per row and "Clean Up Unused" for the list, after a
+  confirmation, through `removeUnreferenced` (which re-checks every note). Scoped to this
+  panel's images only — still no whole-library sweep.
+- **The text is the only truth**: the engine keeps the Markdown exactly as written
+  (`![[name|UUID]]` included), unlike the old swift-markdown-engine, which parked the UUID
+  on a text attribute and lost it on ordinary edits (why Perch used to pin a fork).
 - **CloudKit** (only while sync is on — currently off): SchemaV5 adds a record type.
   Before shipping a release, run Settings →
   iCloud Sync → "Initialize Cloud schema (Development)" from a Debug build, then deploy
   Development → Production in the CloudKit Console. Otherwise the release build's
   `NoteImage` uploads are silently dropped.
-- **Not done yet**: dragging image files into a note (the engine's text view registers
-  file-drag types itself and has no hook — needs an engine change), and Markdown export
-  including images (should export to a folder with the images beside the notes).
+- **Not done yet**: Markdown export including images (should export to a folder with the
+  images beside the notes).
 
 ## Find in note (⌘F)
 
 `NoteFindController` + `NoteFindBar` (`Features/Notes/NoteFind.swift`), mounted inside
-`MarkdownEngineNoteEditor`, so stickies and the Manager detail both get it. Matching and
-highlighting are the engine's (`MarkdownEditorBus.findQuery`).
+`MarkdownEngineNoteEditor`, so stickies and the Manager detail both get it. Matching,
+highlighting and selecting the current match are the engine's (`engine.find` / `findNext` /
+`findStatus` / `findClear`); the engine's own ⌘F / ⌘G / ⌘E arrive through `onFind`.
 
-- **Notification names carry an instance id, not `documentId`**: one note can be open in a
-  sticky and the Manager at once. ⌘F arrives through the main menu, and
-  `NoteFindController.forKeyWindow` finds the editor from `NSApp.keyWindow`.
+- **One controller per editor** (one note can be open in a sticky and the Manager at once).
+  ⌘F from the main menu finds it with `NoteFindController.forKeyWindow` (editor's window).
 - **Keep it `@Observable` and keep its properties out of `MarkdownEngineNoteEditor.body`**,
   so typing in the bar doesn't run the editor's `updateNSView` (that disturbs the IME).
-- **Don't re-search when the note text changes**: the engine scrolls to the current match
-  on every query, which would drag the view away from where the user is typing. The
-  highlights are dropped instead and the next ⌘G / Return searches again.
-- **The engine searches the raw text, hidden parts included.** When the current match is in
-  folded text (link URL, image reference), `revealCurrentMatch` selects it: the engine
-  expands the token at the selection start, focus or not, and it folds again on the next
-  match. **It has to be a selection, not an empty caret**: a caret in a table opens the cell
-  editor with the cell selected, taking focus from the find field, so the next keystroke
-  would overwrite the cell. The price is that the gray inactive selection covers the orange
-  there. Nothing public tells a table from an image (same collapsed mode), so "caret unless
-  table" isn't possible from Perch.
-- **Still open, belongs in the engine fork**: other folded matches stay invisible until they
-  become current, a match in a rendered table gets no highlight, and a phrase across a hidden
-  marker (`hello **world**` for "hello world") isn't found. Filtering by the `.clear`
-  foreground isn't enough: table source is hidden the same way while its text is visible.
+- The engine searches the **shown** text: phrases across hidden markers are found, link
+  URLs and hidden markers aren't matches, matches in folded parts are revealed, table cells
+  are highlighted. After an edit it re-matches without moving the caret; the bar only
+  refreshes the count. Use `engine.selectedShownText` (not the raw selection) as a query.
 
 ## Window framing
 

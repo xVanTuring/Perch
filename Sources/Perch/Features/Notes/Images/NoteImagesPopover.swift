@@ -10,11 +10,18 @@ import SwiftUI
 ///
 /// 「放回正文」把引用追加到便签末尾单独一行。不插在光标处:面板是从工具栏弹出来
 /// 的,编辑器早就失焦了,光标位置对用户来说已经不是他看得见的那个位置。
+///
+/// 没有任何便签在用的图(这条便签的正文没引用、别的便签含回收站和归档也没引用)可以删:
+/// 每行一个删除按钮,标题旁「清理未使用」一次删掉列表里所有这种图。只清这个面板里的,
+/// 不做全库清理(理由见 `NoteImageStore.removeUnreferenced`)。删之前确认,删的时候
+/// `removeUnreferenced` 会再按全部便签核对一遍。
 struct NoteImagesPopover: View {
     @ObservedObject var note: Note
     @ObservedObject private var loc = LocalizationManager.shared
     /// 放回引用之后要刷新列表(那一行的状态从「未引用」变成「已在正文中」)。
     @State private var images: [NoteImageStore.LinkedImage] = []
+    /// 等确认要删的图片;nil = 没有在问。
+    @State private var pendingDelete: [UUID]?
 
     private let store: NoteImageStore = .shared
 
@@ -29,12 +36,20 @@ struct NoteImagesPopover: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(L.t(.noteImagesTitle))
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 14)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
+            HStack {
+                Text(L.t(.noteImagesTitle))
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.secondary)
+                Spacer()
+                if unusedIDs.count > 0 {
+                    Button(L.t(.noteImagesCleanUp)) { pendingDelete = unusedIDs }
+                        .controlSize(.small)
+                        .help(L.t(.noteImagesCleanUpHelp))
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
 
             if images.isEmpty {
                 Text(L.t(.noteImagesEmpty))
@@ -47,7 +62,11 @@ struct NoteImagesPopover: View {
                 ScrollView {
                     VStack(spacing: 0) {
                         ForEach(images) { image in
-                            NoteImageRow(image: image, store: store) { insert(image) }
+                            NoteImageRow(
+                                image: image, store: store,
+                                onInsert: { insert(image) },
+                                onDelete: { pendingDelete = [image.id] }
+                            )
                             if image.id != images.last?.id {
                                 Divider().padding(.leading, NoteImageRow.thumbnailSide + 26)
                             }
@@ -62,6 +81,31 @@ struct NoteImagesPopover: View {
         }
         .frame(width: 460)
         .onAppear(perform: reload)
+        .alert(
+            deleteTitle,
+            isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
+        ) {
+            Button(L.t(.delete), role: .destructive) {
+                if let ids = pendingDelete { delete(ids) }
+                pendingDelete = nil
+            }
+            Button(L.t(.cancel), role: .cancel) { pendingDelete = nil }
+        } message: {
+            Text(L.t(.noteImagesDeleteMessage))
+        }
+    }
+
+    /// 列表里没有任何便签在用的图片。
+    private var unusedIDs: [UUID] { images.filter(\.isUnused).map(\.id) }
+
+    private var deleteTitle: String {
+        let count = pendingDelete?.count ?? 0
+        return count == 1 ? L.t(.noteImagesDeleteOneTitle) : L.t(.noteImagesDeleteManyTitle, count)
+    }
+
+    private func delete(_ ids: [UUID]) {
+        store.removeUnreferenced(Set(ids))
+        reload()
     }
 
     /// 列表区高度:行数 × 行高(行之间还有 1pt 分隔线),最多 5 行,再多就滚动。
@@ -95,7 +139,8 @@ struct NoteImagesPopover: View {
 }
 
 /// 一行:缩略图 + 名称 + 导入时间 / 尺寸,右边是「插入」按钮。
-/// 已经在正文里的那些在按钮左边多一个 ✓,那只是状态标记,不挡插入。
+/// 已经在正文里的那些在按钮左边多一个 ✓、别的便签在用的多一个链接标记,那只是状态
+/// 标记,不挡插入;两样都没有(没人用)的多一个删除按钮。
 private struct NoteImageRow: View {
     /// 缩略图边长。截图大多是宽幅的,小方块里缩到看不出是什么就失去了挑选的
     /// 意义 —— 这个面板的用处正是「认出是哪张图」,所以给得比常见的列表图标大。
@@ -107,6 +152,7 @@ private struct NoteImageRow: View {
     let image: NoteImageStore.LinkedImage
     let store: NoteImageStore
     let onInsert: () -> Void
+    let onDelete: () -> Void
 
     /// 解码走 `store.image(for:)`,它内部有 NSCache —— 正文里已经渲染过的图
     /// 在这里是缓存命中,不会再解一遍。
@@ -148,6 +194,22 @@ private struct NoteImageRow: View {
                     .font(.system(size: 14))
                     .foregroundStyle(.secondary)
                     .help(L.t(.noteImagesInNote))
+            } else if image.isUsedElsewhere {
+                Image(systemName: "link.circle.fill")
+                    .font(.system(size: 14))
+                    .foregroundStyle(.secondary)
+                    .help(L.t(.noteImagesUsedElsewhere))
+            } else {
+                Button(action: onDelete) {
+                    Image(systemName: "trash")
+                        .font(.system(size: 12))
+                        .frame(width: 20, height: 20)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(.secondary)
+                .help(L.t(.noteImagesDeleteHelp))
+                .accessibilityLabel(L.t(.delete))
             }
             Button(L.t(.noteImagesInsert), action: onInsert)
                 .controlSize(.small)
