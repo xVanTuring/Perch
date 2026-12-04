@@ -35,8 +35,9 @@
 
 ## D. 已知 polish / 非功能 bug
 
-- [ ] **笔记内查找:跨格式的词组搜不到** —— `hello **world**` 搜 “hello world” 没有结果,因为引擎在 Markdown 原文上匹配,中间隔着隐藏的 `**`。要改引擎 fork(按看得见的文字匹配),见 CLAUDE.md「Find in note」
-- [ ] **笔记内查找:表格里的匹配没有高亮** —— 表格是渲染出来的,不能展开,跳到时只滚进视野,看不出是哪个词。同样要改引擎 fork
+- [x] **笔记内查找:跨格式的词组搜不到** —— 换成 markdown-engine-native 后按显示出来的文字匹配,`hello **world**` 搜 “hello world” 能找到
+- [x] **笔记内查找:表格里的匹配没有高亮** —— 换成 markdown-engine-native 后表格格子里的匹配也画高亮
+- [ ] **便签图片显示成占位**(换引擎后) —— 引擎 v0.31.0 交给宿主的图片地址里没有 UUID,已请引擎加接口,见 CLAUDE.md「Note images」
 
 ---
 

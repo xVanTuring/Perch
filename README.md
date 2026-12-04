@@ -120,8 +120,8 @@ icon — it lives in the menu bar and stays out of the way until you need it.
 
 ## Acknowledgements
 
-- [xVanTuring/swift-markdown-engine](https://github.com/xVanTuring/swift-markdown-engine) —
-  the live WYSIWYG Markdown editor (code highlighting via HighlighterSwift, math via SwiftMath).
+- [markdown-engine-native](https://github.com/markdown-engine-native/markdown-engine-native) —
+  the live WYSIWYG Markdown editor (Rust core with an AppKit view; code highlighting and math built in).
 - [sindresorhus/KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts) —
   global hotkey recording and persistence.
 

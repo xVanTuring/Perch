@@ -62,6 +62,20 @@ final class NoteImageStore: @unchecked Sendable {
         return image
     }
 
+    /// 图片的原始字节和扩展名(编辑器把它写成缓存文件读,见 NoteImageProvider)。
+    func data(for id: UUID) -> (Data, String)? {
+        var result: (Data, String)?
+        context.performAndWait {
+            let request = NSFetchRequest<NoteImage>(entityName: "NoteImage")
+            request.predicate = NSPredicate(format: "id == %@", id as CVarArg)
+            request.fetchLimit = 1
+            if let image = (try? context.fetch(request))?.first, let data = image.data {
+                result = (data, image.fileExtension)
+            }
+        }
+        return result
+    }
+
     /// 一条便签关联到的所有图片,按导入时间排序。两个来源取并集:
     /// - `ownerNoteID` 记在这条便签名下的(粘贴 / 拖入时登记的),**包括正文里
     ///   已经没有引用的** —— 面板要能把它们放回去;

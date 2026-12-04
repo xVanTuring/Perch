@@ -302,13 +302,11 @@ struct ManagerView: View {
                let id = selection.first,
                let note = allNotes.first(where: { $0.id == id && !$0.isDeleted }) {
                 NoteDetailView(note: note, floating: floating)
-                    // 关键:强制按 note.id 绑定详情子树 identity。
-                    // 管理页全程复用同一棵 SwiftUI 树 + 同一个编辑器实例,
-                    // 底层 swift-markdown-engine 的 NSTextView Coordinator 只在
-                    // makeCoordinator 时捕获一次回写 binding、updateNSView 从不刷新它。
-                    // 少了这个 .id,切到笔记 B 后打字会经「仍指向笔记 A」的旧 binding
-                    // 写回 → 覆盖 A 的正文(串笔记 + A 丢失)。加上 .id 后切 note 会重建
-                    // 子树 → 重新 makeCoordinator → 回写 binding 对准当前笔记。
+                    // 按 note.id 绑定详情子树 identity:切到另一条便签时整个编辑器重建,
+                    // 撤销历史、查找状态、滚动位置都从新便签开始,不会带着上一条的。
+                    // (旧引擎时代这里还防过「回写 binding 指向上一条便签」的串笔记 bug;
+                    // 现在 MarkdownEngineNoteEditor 每次 updateNSView 都换新 binding,
+                    // 这个 .id 仍然留着。)
                     .id(note.id)
             } else if selection.count > 1 {
                 ContentUnavailableView(

@@ -107,8 +107,8 @@ Perch 是一款 macOS 15+ 原生便签 / 速记工具。无 Dock 图标，常驻
 
 ## 致谢
 
-- [xVanTuring/swift-markdown-engine](https://github.com/xVanTuring/swift-markdown-engine) —
-  所见即所得 Markdown 编辑器（代码高亮走 HighlighterSwift，公式走 SwiftMath）。
+- [markdown-engine-native](https://github.com/markdown-engine-native/markdown-engine-native) —
+  所见即所得 Markdown 编辑器（Rust 核心 + AppKit 视图，自带代码高亮和公式）。
 - [sindresorhus/KeyboardShortcuts](https://github.com/sindresorhus/KeyboardShortcuts) —
   全局快捷键的录制与持久化。
 

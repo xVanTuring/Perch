@@ -79,7 +79,7 @@ struct FloatingNoteView: View {
             }
             .animation(.easeInOut(duration: 0.18), value: isInactive)
 
-            // 折叠态(静止)隐藏编辑器 —— 整个 NSTextView/SwiftUI 子树移除,光标失焦
+            // 折叠态(静止)隐藏编辑器 —— 整个编辑器/SwiftUI 子树移除,光标失焦
             // 无副作用。但**动画期间必须挂着**:折叠的「从下往上裁掉」/ 展开的「自上
             // 而下显出」靠的就是编辑器以固定展开高度存在、被窗口裁剪。动画结束 isCollapsed
             // 仍 true 时再卸载(此时窗口已是 32pt,编辑器早被裁没,卸载无可见跳变)。
@@ -136,7 +136,7 @@ struct FloatingNoteView: View {
             // 顶部 hover 工具条独立成一个 struct,**自己拥有 hovering @State** ——
             // hover 状态切换只让这个子 struct 重渲染,不会沿父链冒泡触发整个
             // FloatingNoteView 重渲染。否则任何鼠标进出窗都会让 MarkdownEngineNoteEditor
-            // 的 NSTextView updateNSView 被调,扰动中文 IME 的 marked text(拼音)。
+            // 的 updateNSView 被调,扰动中文 IME 的 marked text(拼音)。
             HoverToolbar(
                 palette: palette,
                 isCollapsed: note.isCollapsed,
