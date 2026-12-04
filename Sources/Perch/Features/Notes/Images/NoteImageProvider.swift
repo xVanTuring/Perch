@@ -7,8 +7,8 @@ import MarkdownEngineNative
 ///   或者从其他设备同步下来的),写成缓存目录里的文件交给引擎读。
 /// - `![alt](https://…)`:原样返回网址,引擎自己下载。
 ///
-/// ⚠️ 引擎 v0.31.0 交给 `resolve` 的只有 `|` 前面的名称,拿不到 UUID,所以现在便签里的
-/// 图片都显示成占位。已经请引擎加接口(交出 `名称|UUID`),到时这里不用改。
+/// 引擎开着 `wikiEmbedsAreImages`(v0.32.0 起,见 `NoteEditorLook.configure`)时,交给 `resolve`
+/// 的是去掉宽度后的 `名称|UUID`;同名不同 UUID 的是两张图。
 ///
 /// 同步来的图片记录可能晚于便签正文到达:有新的 NoteImage 合并进来时,让所有开着的
 /// 编辑器重新取一遍图。
@@ -74,8 +74,8 @@ final class NoteImageProvider {
         return fileURL(for: id)
     }
 
-    /// `名称|UUID` 或 `名称|UUID|宽度` 里的 UUID。名称里不会有 `|`(存的时候换成了 `-`,
-    /// 见 `NoteImageStore`),所以从第二段起找第一个像 UUID 的。
+    /// `名称|UUID` 里的 UUID(引擎已经去掉了宽度;多给一段也认)。名称里不会有 `|`
+    /// (存的时候换成了 `-`,见 `NoteImageStore`),所以从第二段起找第一个像 UUID 的。
     static func imageID(in source: String) -> UUID? {
         source.split(separator: "|", omittingEmptySubsequences: false)
             .dropFirst()

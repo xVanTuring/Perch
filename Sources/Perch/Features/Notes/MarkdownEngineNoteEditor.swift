@@ -134,8 +134,12 @@ enum NoteEditorLook {
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
     }
 
-    /// 不跟外观变的那部分:页边、标题、列表缩进。
+    /// 不跟外观变的那部分:图片写法、页边、标题、列表缩进。要在 `setText` 之前调。
     static func configure(_ engine: MDEngine) {
+        // Perch 的图片写成 `![[名称|UUID]]`(可带 `|宽度`),名称不一定有扩展名;Perch 没有笔记嵌入。
+        // 开着时每个 `![[…]]` 都是图片,交给取图的地址是 `名称|UUID`(见 NoteImageProvider)。
+        // 改这个开关会重新解析整篇,所以要在设正文之前设。
+        engine.wikiEmbedsAreImages = true
         // 便签窗很窄,页边贴着 SwiftUI 外面的 padding 走(旧引擎的 NSTextView 也只有 5pt 行内边距)。
         // 左页边小于字号的 1.2 倍时引擎不画标题折叠的三角,便签里本来也用不上。
         engine.setPage(top: 2, left: 5, bottom: 10, right: 5)

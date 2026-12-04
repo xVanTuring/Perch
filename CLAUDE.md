@@ -245,10 +245,9 @@ each image source; Perch's `resolve` (`NoteImageProvider`, `Features/Notes/Image
 `~/Library/Caches/tech.xvanturing.Perch/NoteImages/<UUID>.<ext>`, and returns web
 addresses as they are (the engine downloads them itself).
 
-> ⚠️ **Open (2026-12-04)**: engine v0.31.0 hands `resolve` only the part before `|`, treats
-> `![[x]]` as an image only when `x` has an image extension, and doesn't read `|300` after
-> the UUID — so Perch's images show as placeholders. Requested from the engine side (pass
-> `name|UUID`, every `![[…]]` an image, last `|N` a width); `resolve` already parses `name|UUID`.
+The engine reads Perch's form only with `engine.wikiEmbedsAreImages = true` (v0.32.0+, set in
+`NoteEditorLook.configure` **before** `setText`): every `![[…]]` is an image whatever the name,
+a last `|300` / `|300x200` is the width, and the source handed to `resolve` is `name|UUID`.
 
 - **Reference in the note text**: `![[name|UUID]]` (engine-native; a trailing
   `|300` sets the display width). The UUID is the `NoteImage.id`. The raw text is
