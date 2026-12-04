@@ -100,10 +100,10 @@ enum LocKey: String {
     case statusClickShowMenu, statusClickOpenManager
     case generalManagerDockIcon, generalManagerDockIconDesc
     // General → 数据(危险区:清空全部内容)
-    case generalDataSection, generalClearAll, generalClearAllDesc
-    case generalClearAllConfirmTitle, generalClearAllConfirmMsg, generalClearAllConfirmButton
-    case generalClearAllSyncWarning
-    case generalClearAllDone
+    case generalDataSection, managerClearAll
+    case managerClearAllConfirmTitle, managerClearAllConfirmMsg, managerClearAllConfirmButton
+    case managerClearAllSyncWarning
+    case managerClearAllDone
     // General → 数据(仅 DEBUG:演示数据填充)
     case generalFillDemo, generalFillDemoDesc, generalFillDemoDone
 
@@ -346,13 +346,12 @@ enum L {
         .generalTrashRetention: "Keep deleted notes for %d days",
         .generalTrashRetentionDesc: "Notes in Trash are permanently removed after this many days. Range 7-365.",
         .generalDataSection: "Data",
-        .generalClearAll: "Clear All Content…",
-        .generalClearAllDesc: "Permanently deletes every note (including Archive and Trash) and every group. Settings are kept. This cannot be undone — export a backup first via Manage All Notes → Data.",
-        .generalClearAllConfirmTitle: "Clear all content?",
-        .generalClearAllSyncWarning: "⚠️ Sync is on: everything will also be deleted on your other Macs.",
-        .generalClearAllConfirmMsg: "This permanently deletes all %d note(s) and %d group(s), including Archive and Trash. This cannot be undone.\n\nConsider exporting a backup first (Manage All Notes → Data).",
-        .generalClearAllConfirmButton: "Clear Everything",
-        .generalClearAllDone: "Cleared: deleted %d note(s) and %d group(s).",
+        .managerClearAll: "Clear All Content…",
+        .managerClearAllConfirmTitle: "Clear all content?",
+        .managerClearAllSyncWarning: "⚠️ Sync is on: everything will also be deleted on your other Macs.",
+        .managerClearAllConfirmMsg: "This permanently deletes all %d note(s) and %d group(s), including Archive and Trash. This cannot be undone.\n\nConsider exporting a backup first (Data → Export All Notes (SQLite)…).",
+        .managerClearAllConfirmButton: "Clear Everything",
+        .managerClearAllDone: "Cleared: deleted %d note(s) and %d group(s).",
         .generalFillDemo: "Fill Demo Data",
         .generalFillDemoDesc: "Debug builds only. Inserts a batch of sample notes and groups (English) spanning active, pinned, archived, and trashed states. Press repeatedly to accumulate.",
         .generalFillDemoDone: "Added %d demo note(s) and %d group(s).",
@@ -701,13 +700,12 @@ enum L {
         .generalTrashRetention: "回收站保留 %d 天",
         .generalTrashRetentionDesc: "进入回收站的便签超过设定天数后会被永久删除。范围 7-365 天。",
         .generalDataSection: "数据",
-        .generalClearAll: "清空全部内容…",
-        .generalClearAllDesc: "永久删除全部便签(含归档与回收站)和全部分组,设置/偏好保留。无法撤销 —— 建议先在「管理所有便签 → 数据」导出备份。",
-        .generalClearAllConfirmTitle: "清空全部内容?",
-        .generalClearAllSyncWarning: "⚠️ 同步已开启：其他 Mac 上的这些内容也会一起被删除。",
-        .generalClearAllConfirmMsg: "这将永久删除全部 %d 条便签和 %d 个分组(含归档与回收站),无法撤销。\n\n建议先在「管理所有便签 → 数据」导出备份。",
-        .generalClearAllConfirmButton: "清空全部",
-        .generalClearAllDone: "已清空:删除了 %d 条便签和 %d 个分组。",
+        .managerClearAll: "清空全部内容…",
+        .managerClearAllConfirmTitle: "清空全部内容?",
+        .managerClearAllSyncWarning: "⚠️ 同步已开启：其他 Mac 上的这些内容也会一起被删除。",
+        .managerClearAllConfirmMsg: "这将永久删除全部 %d 条便签和 %d 个分组(含归档与回收站),无法撤销。\n\n建议先用「数据 → 导出全部便签 (SQLite)…」导出备份。",
+        .managerClearAllConfirmButton: "清空全部",
+        .managerClearAllDone: "已清空:删除了 %d 条便签和 %d 个分组。",
         .generalFillDemo: "填充演示数据",
         .generalFillDemoDesc: "仅 Debug 构建。插入一批示例便签和分组(英文),覆盖活跃、置顶、归档、回收站等状态。可多次点击累积。",
         .generalFillDemoDone: "已添加 %d 条演示便签和 %d 个分组。",

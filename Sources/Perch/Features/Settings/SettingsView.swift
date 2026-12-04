@@ -420,12 +420,11 @@ struct GeneralTab: View {
                 }
             }
 
-            // 危险区:整库一次性清空。单独 Section + destructive 角色,跟上面
-            // 的偏好项视觉分开;真正的二次确认在 clearAllContent 的 NSAlert 里
-            //(critical + 回车默认落在「取消」上,防误删)。
+            // 仅 DEBUG 的开发工具。「清空全部内容」原来也在这一节,放在偏好项旁边
+            // 太容易误点,已挪到管理窗口工具栏的「数据」菜单(和导出备份放一起)。
+            #if DEBUG
             Section {
-                #if DEBUG
-                // 仅 DEBUG:一键造演示数据。additive、dev-only,不弹确认。
+                // 一键造演示数据。additive、dev-only,不弹确认。
                 Button(action: fillDemoData) {
                     Text(L.t(.generalFillDemo))
                 }
@@ -433,17 +432,10 @@ struct GeneralTab: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 SchemaMigrationTestRow()
-                #endif
-                Button(role: .destructive, action: clearAllContent) {
-                    Text(L.t(.generalClearAll))
-                }
             } header: {
                 Text(L.t(.generalDataSection))
-            } footer: {
-                Text(L.t(.generalClearAllDesc))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
             }
+            #endif
         }
         .formStyle(.grouped)
         .scrollDisabled(true)
@@ -452,48 +444,15 @@ struct GeneralTab: View {
 
     /// 窗口按选中 tab 的 preferredContentSize 定高(见 SettingsWindowController),
     /// 且 `.scrollDisabled(true)` —— 高度不够内容会被截断,不会出滚动条。
-    /// DEBUG 构建多出「填充演示数据」和「迁移自检」两个按钮 + 各一段说明;Release
-    /// 没这段。菜单栏相关的两个 Picker 已挪到 MenuBarTab,各减 ~80。
+    /// DEBUG 构建多出「数据」一节(填充演示数据 + 迁移自检);Release 没这节。
+    /// 菜单栏相关的两个 Picker 已挪到 MenuBarTab,各减 ~80;「清空全部内容」
+    /// 挪到管理窗口后 Release 再减 ~80。
     private static var tabHeight: CGFloat {
         #if DEBUG
-        720
+        680
         #else
-        480
+        400
         #endif
-    }
-
-    /// 清空全部内容。强二次确认 —— `.critical` NSAlert,清空键标 destructive
-    /// 外观且不绑回车,回车落在「取消」(安全默认),贴合 macOS 破坏性操作规范。
-    /// 确认后走 FloatingNotesRegistry.clearAll(同步关浮窗 + 下一 tick 删库),
-    /// 再弹完成提示。registry 还没建好(理论上不会,Settings 在启动后才开)
-    /// 时静默 no-op。
-    private func clearAllContent() {
-        let context = PersistenceController.shared.container.viewContext
-        guard let registry = FloatingNotesRegistry.shared else { return }
-        let counts = registry.contentCounts(in: context)
-
-        let alert = NSAlert()
-        alert.alertStyle = .critical
-        alert.messageText = L.t(.generalClearAllConfirmTitle)
-        alert.informativeText = L.t(.generalClearAllConfirmMsg, counts.notes, counts.groups)
-        // 开着同步时,删除会同步到所有 Mac(每条都写删除标记),一定要说出来。
-        if SyncConfig.isEnabled {
-            alert.informativeText += "\n\n" + L.t(.generalClearAllSyncWarning)
-        }
-        let clear = alert.addButton(withTitle: L.t(.generalClearAllConfirmButton))
-        clear.hasDestructiveAction = true
-        clear.keyEquivalent = ""          // 不做回车默认,防误删
-        let cancel = alert.addButton(withTitle: L.t(.cancel))
-        cancel.keyEquivalent = "\r"       // 回车 = 取消(安全默认)
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
-
-        let deleted = registry.clearAll(in: context)
-
-        let done = NSAlert()
-        done.messageText = L.t(.appName)
-        done.informativeText = L.t(.generalClearAllDone, deleted.notes, deleted.groups)
-        done.addButton(withTitle: L.t(.ok))
-        done.runModal()
     }
 
     #if DEBUG

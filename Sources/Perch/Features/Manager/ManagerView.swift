@@ -188,6 +188,10 @@ struct ManagerView: View {
                     Button(L.t(.managerExportAllMarkdown)) { exportAllMarkdown() }
                     Divider()
                     Button(L.t(.managerImportSQLite)) { importAllSQLite() }
+                    // 整库清空。原在设置 → 通用,跟偏好开关挨着太容易误点;放到
+                    // 这里的最底下,紧挨着导出备份,二次确认见 clearAllContent。
+                    Divider()
+                    Button(L.t(.managerClearAll), role: .destructive) { clearAllContent() }
                 } label: {
                     Label(L.t(.managerDataMenu), systemImage: "ellipsis.circle")
                 }
@@ -434,6 +438,34 @@ struct ManagerView: View {
         } else {
             ioAlert(L.t(.importSQLiteFailed))
         }
+    }
+
+    /// 清空全部内容。强二次确认 —— `.critical` NSAlert,清空键标 destructive
+    /// 外观且不绑回车,回车落在「取消」(安全默认),贴合 macOS 破坏性操作规范。
+    /// 确认后走 FloatingNotesRegistry.clearAll(同步关浮窗 + 下一 tick 删库),
+    /// 再弹完成提示。
+    private func clearAllContent() {
+        let counts = floating.contentCounts(in: context)
+
+        let alert = NSAlert()
+        alert.alertStyle = .critical
+        alert.messageText = L.t(.managerClearAllConfirmTitle)
+        alert.informativeText = L.t(.managerClearAllConfirmMsg, counts.notes, counts.groups)
+        // 开着同步时,删除会同步到所有 Mac(每条都写删除标记),一定要说出来。
+        if SyncConfig.isEnabled {
+            alert.informativeText += "\n\n" + L.t(.managerClearAllSyncWarning)
+        }
+        let clear = alert.addButton(withTitle: L.t(.managerClearAllConfirmButton))
+        clear.hasDestructiveAction = true
+        clear.keyEquivalent = ""          // 不做回车默认,防误删
+        let cancel = alert.addButton(withTitle: L.t(.cancel))
+        cancel.keyEquivalent = "\r"       // 回车 = 取消(安全默认)
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
+        // 选中的便签马上就没了,先清掉选择,详情区别再拿着它。
+        selection = []
+        let deleted = floating.clearAll(in: context)
+        ioAlert(L.t(.managerClearAllDone, deleted.notes, deleted.groups))
     }
 
     /// 整库 IO 完成提示。跟 AppDelegate.showCompletionAlert 同款,让用户确知
