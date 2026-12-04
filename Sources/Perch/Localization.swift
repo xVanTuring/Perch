@@ -245,6 +245,8 @@ enum LocKey: String {
     // 便签的图片面板
     case noteImagesButton, noteImagesTitle, noteImagesEmpty
     case noteImagesInNote, noteImagesInsert, noteImagesInsertHelp
+    case noteImagesUsedElsewhere, noteImagesDeleteHelp, noteImagesCleanUp, noteImagesCleanUpHelp
+    case noteImagesDeleteOneTitle, noteImagesDeleteManyTitle, noteImagesDeleteMessage
 }
 
 /// 字符串查找器。`L.t(.foo)` 取无参数版本;`L.t(.foo, args)` 取 `String(format:)` 版本。
@@ -608,7 +610,14 @@ enum L {
         .noteImagesEmpty: "No images in this note yet.",
         .noteImagesInNote: "Already in the note",
         .noteImagesInsert: "Insert",
-        .noteImagesInsertHelp: "Add a reference to this image at the end of the note"
+        .noteImagesInsertHelp: "Add a reference to this image at the end of the note",
+        .noteImagesUsedElsewhere: "Used in another note",
+        .noteImagesDeleteHelp: "Delete this image — no note uses it",
+        .noteImagesCleanUp: "Clean Up Unused",
+        .noteImagesCleanUpHelp: "Delete the images in this list that no note uses",
+        .noteImagesDeleteOneTitle: "Delete this unused image?",
+        .noteImagesDeleteManyTitle: "Delete %d unused images?",
+        .noteImagesDeleteMessage: "No note uses them, including notes in Trash and Archive. This can't be undone, and with sync on they are deleted on your other Macs too."
     ]
 
     private static let zh: [LocKey: String] = [
@@ -955,6 +964,13 @@ enum L {
         .noteImagesEmpty: "这条便签还没有图片。",
         .noteImagesInNote: "已在正文中",
         .noteImagesInsert: "插入",
-        .noteImagesInsertHelp: "在笔记末尾插入这张图片的引用"
+        .noteImagesInsertHelp: "在笔记末尾插入这张图片的引用",
+        .noteImagesUsedElsewhere: "别的便签在用",
+        .noteImagesDeleteHelp: "删除这张图片(没有便签在用)",
+        .noteImagesCleanUp: "清理未使用",
+        .noteImagesCleanUpHelp: "删除列表里没有便签在用的图片",
+        .noteImagesDeleteOneTitle: "删除这张未使用的图片?",
+        .noteImagesDeleteManyTitle: "删除 %d 张未使用的图片?",
+        .noteImagesDeleteMessage: "没有便签在用它们(回收站、归档里的也算在内)。删除后无法恢复;开着同步时,其他 Mac 上也会删掉。"
     ]
 }

@@ -285,6 +285,10 @@ a last `|300` / `|300x200` is the width, and the source handed to `resolve` is `
   Names are not stored — `NoteImageStore.defaultName(for:fileExtension:)` rebuilds
   `Pasted image <createdAt>.png`, the same string the paste path writes, so a pasted
   screenshot comes back under its original name and an imported file does not.
+  The panel also **deletes** images no note uses (not this note's text, not any other note
+  incl. Trash / Archive): a trash button per row and "Clean Up Unused" for the list, after a
+  confirmation, through `removeUnreferenced` (which re-checks every note). Scoped to this
+  panel's images only — still no whole-library sweep.
 - **The text is the only truth**: the engine keeps the Markdown exactly as written
   (`![[name|UUID]]` included), unlike the old swift-markdown-engine, which parked the UUID
   on a text attribute and lost it on ordinary edits (why Perch used to pin a fork).

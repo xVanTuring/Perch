@@ -26,6 +26,11 @@ final class NoteImageStore: @unchecked Sendable {
         /// 正文里还有 `![[…|这个 id]]` 引用。false = 引用被删了,图片还在,
         /// 可以从面板放回去 —— 这正是这个面板存在的理由。
         let isReferenced: Bool
+        /// 别的便签(含回收站、归档)的正文里引用着它。面板不让删这种。
+        let isUsedElsewhere: Bool
+
+        /// 没有任何便签在用,可以从面板删掉。
+        var isUnused: Bool { !isReferenced && !isUsedElsewhere }
     }
 
     enum ImportError: Error {
@@ -88,6 +93,13 @@ final class NoteImageStore: @unchecked Sendable {
         let noteID = note.id
         var result: [LinkedImage] = []
         context.performAndWait {
+            // 别的便签引用到的(不分回收站、归档):面板据此决定能不能删。
+            let others = NSFetchRequest<Note>(entityName: "Note")
+            others.predicate = NSPredicate(format: "id != %@", noteID as CVarArg)
+            var usedElsewhere = Set<UUID>()
+            for other in (try? context.fetch(others)) ?? [] {
+                usedElsewhere.formUnion(Self.referencedImageIDs(in: other.content))
+            }
             let request = NSFetchRequest<NoteImage>(entityName: "NoteImage")
             request.predicate = NSPredicate(
                 format: "ownerNoteID == %@ OR id IN %@", noteID as CVarArg, Array(referenced)
@@ -100,7 +112,8 @@ final class NoteImageStore: @unchecked Sendable {
                     id: id,
                     createdAt: image.createdAt ?? .distantPast,
                     fileExtension: image.fileExtension ?? "png",
-                    isReferenced: referenced.contains(id)
+                    isReferenced: referenced.contains(id),
+                    isUsedElsewhere: usedElsewhere.contains(id)
                 ))
             }
         }
@@ -191,8 +204,12 @@ final class NoteImageStore: @unchecked Sendable {
     ///
     /// 只按候选清理,不做全库扫描:全库扫描在新设备首次同步时(图片先到、便签还没
     /// 到)会把「暂时没人引用」的图片误删,而且删除会同步出去,无法挽回。
-    func removeUnreferenced(_ candidates: Set<UUID>) {
-        guard !candidates.isEmpty else { return }
+    /// 图片面板的「删除」「清理未使用」也走这里(候选 = 面板里没人用的那几张)。
+    /// 返回删掉了几张。
+    @discardableResult
+    func removeUnreferenced(_ candidates: Set<UUID>) -> Int {
+        guard !candidates.isEmpty else { return 0 }
+        var removed = 0
         context.performAndWait {
             let remaining = (try? context.fetch(NSFetchRequest<Note>(entityName: "Note"))) ?? []
             var referenced = Set<UUID>()
@@ -201,7 +218,9 @@ final class NoteImageStore: @unchecked Sendable {
             let orphaned = candidates.subtracting(referenced)
             guard !orphaned.isEmpty else { return }
             delete(ids: Array(orphaned))
+            removed = orphaned.count
         }
+        return removed
     }
 
     /// 清空全部内容时用:所有便签都没了,图片一并删光。
