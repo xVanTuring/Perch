@@ -147,11 +147,23 @@ enum NoteEditorLook {
 
     /// 跟外观变的那部分:深浅调色板、字号、颜色。底色透明 —— 便签的底色由 SwiftUI 那层画
     /// (调色板色 + 毛玻璃)。深浅色变了、字号变了都要再调一次,然后 `refresh()`。
+    ///
+    /// 引擎的调色板是给白底 / 黑底整页文档定的:表头、代码块是不透明的灰,放在彩色便签上
+    /// 是一块突兀的色块(深色外观下表头近乎黑色)。这些底色和线条一律换成半透明的文字色,
+    /// 7 种便签底色、深浅色下都跟着底色走。
     static func applyColors(_ engine: MDEngine, appearance: NSAppearance, fontSize: CGFloat) {
         engine.setTheme(dark: isDark(appearance), baseSize: Float(fontSize))
         appearance.performAsCurrentDrawingAppearance {
+            let ink = NSColor.labelColor
             engine.setThemeColor(.background, rgba: 0)
-            engine.setThemeColor(.text, .labelColor)
+            engine.setThemeColor(.tableHeaderBackground, ink.withAlphaComponent(0.08))
+            engine.setThemeColor(.codeBlockBackground, ink.withAlphaComponent(0.06))
+            engine.setThemeColor(.tableBorder, ink.withAlphaComponent(0.2))
+            engine.setThemeColor(.rule, ink.withAlphaComponent(0.2))
+            engine.setThemeColor(.quoteBar, ink.withAlphaComponent(0.25))
+            engine.setThemeColor(.muted, .secondaryLabelColor)
+            engine.setThemeColor(.marker, .tertiaryLabelColor)
+            engine.setThemeColor(.text, ink)
             engine.setThemeColor(.link, .linkColor)
             engine.setThemeColor(.accent, .controlAccentColor)
             engine.setThemeColor(.findBackground, NoteFindController.matchColor)
