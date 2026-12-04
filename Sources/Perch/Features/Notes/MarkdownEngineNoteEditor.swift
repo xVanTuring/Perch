@@ -61,9 +61,10 @@ private struct NoteEditorView: NSViewRepresentable {
                                        fontSize: coordinator?.fontSize ?? CGFloat(view.engine.baseSize))
             view.refresh()
         }
-        editor.menuCustomizer = { [weak editor] menu, _ in
+        editor.menuCustomizer = { [weak editor] menu, context in
             guard let editor else { return menu }
-            return NoteFormatMenu.decorate(menu, editor: editor)
+            let formatted = NoteFormatMenu.decorate(menu, editor: editor)
+            return NoteImageMenu.decorate(formatted, editor: editor, at: context.point)
         }
         let find = self.find
         editor.onFind = { [weak find] action in find?.handle(action) }

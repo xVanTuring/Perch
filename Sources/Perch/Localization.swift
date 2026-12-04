@@ -213,6 +213,7 @@ enum LocKey: String {
     // 编辑器右键「格式」菜单(见 NoteFormatMenu)
     case editorFormat, editorBold, editorItalic, editorHighlight
     case editorHeading, editorLists, editorBullet, editorNumbered
+    case editorCopyImage
 
     // File menu IO(md/txt 文件 → 新便签)
     case fileImport
@@ -562,6 +563,7 @@ enum L {
         .editorHighlight: "Highlight",
         .editorHeading: "Heading", .editorLists: "Lists",
         .editorBullet: "Bullet", .editorNumbered: "Numbered",
+        .editorCopyImage: "Copy Image",
         .fileImport: "Import…",
         .fileImportDone: "Imported %d note(s).",
         .managerDataMenu: "Data",
@@ -916,6 +918,7 @@ enum L {
         .editorHighlight: "高亮",
         .editorHeading: "标题", .editorLists: "列表",
         .editorBullet: "无序列表", .editorNumbered: "有序列表",
+        .editorCopyImage: "拷贝图片",
         .fileImport: "导入…",
         .fileImportDone: "已导入 %d 条便签。",
         .managerDataMenu: "数据",
