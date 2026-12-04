@@ -15,7 +15,7 @@
 # 预编译库含 arm64 + x86_64(正式包是通用包),两个 Rust 目标都要装:rustup target add aarch64-apple-darwin x86_64-apple-darwin
 set -euo pipefail
 
-MDCORE_TAG="v0.32.0"
+MDCORE_TAG="v0.32.1"
 MDCORE_URL="https://github.com/markdown-engine-native/markdown-engine-native.git"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
