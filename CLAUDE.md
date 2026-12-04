@@ -256,8 +256,9 @@ a last `|300` / `|300x200` is the width, and the source handed to `resolve` is `
   storage, so it syncs through CloudKit as a CKAsset. There is **no relationship** to
   `Note` — references live only in the text. `ownerNoteID` is a cleanup hint, not a key.
 - **Remote images**: loaded by the engine (in memory, no disk cache); https only (ATS blocks http).
-- **Late images**: a `NoteImage` merged in after the note (sync) → `NoteImageProvider`
-  resets every open editor's loader and lays it out again.
+- **Late images**: a `NoteImage` merged in after the note (sync) → each editor that asked
+  for that UUID (`NoteImageProvider` logs UUID → sources in `resolve`) reloads just those
+  sources (`MDImageLoader.reload` + `refresh()`). UUIDs never asked aren't shown yet.
 - **Paste and drop** (`NoteImagePaste`, wired to the engine's `onPasteImageMarkdown`): the
   engine decides what counts as an image (image files; a picture with no text or HTML next
   to it) and Perch stores it and returns `![[name|UUID]]`.
