@@ -9,6 +9,74 @@
     <language>en</language>
     <!-- BEGIN-ITEMS (release.sh inserts new entries here, newest first) -->
     <item>
+      <title>v2.13.0</title>
+      <pubDate>Mon, 28 Dec 2026 10:39:05 +0000</pubDate>
+      <sparkle:version>32</sparkle:version>
+      <sparkle:shortVersionString>2.13.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+      <description xml:lang="en"><![CDATA[
+<h4>Added</h4>
+<ul>
+<li><strong>Japanese localization</strong> — Perch now supports Japanese throughout the app, including Settings, menus, relative dates, and the Markdown editor context menu (thanks @arafune in #3).</li>
+<li><strong>Custom Stack &amp; Tile positions</strong> — under <strong>Menu Bar → Layout → Position</strong>, choose any of the four screen corners (Top Left, Top Right, Bottom Left, Bottom Right) for Stack and Tile modes. In Stack mode, you can also drag any sticky by its title bar to any spot on screen and the entire stack will follow and remember that custom position (#4).</li>
+</ul>
+<h4>Fixed</h4>
+<ul>
+<li><strong>Floating note text selection</strong> — fixed a v2.12 regression where dragging the mouse inside a floating note moved the window instead of selecting text (#5, #6). Dragging the top title bar moves the window (including on inactive stickies in one motion), while dragging inside the editor selects text as expected.</li>
+</ul>
+<h4>Improved</h4>
+<ul>
+<li><strong>Markdown engine updated to v0.54.0</strong> — latest stability, layout, and editing improvements from <code>markdown-engine-native</code>.</li>
+</ul>
+<h4>Changed</h4>
+<ul>
+<li><strong>Clear All Content</strong> moved from Settings → General to the Manager window's <strong>Data</strong> menu, next to Export and Import.</li>
+</ul>
+<p><a href="https://github.com/xVanTuring/Perch/releases/tag/v2.13.0">View full release on GitHub →</a></p>
+      ]]></description>
+      <description xml:lang="zh"><![CDATA[
+<h4>新增</h4>
+<ul>
+<li><strong>日语界面支持</strong> —— 现已支持完整日语界面，包括设置、菜单、相对时间及 Markdown 编辑器右键菜单（感谢 @arafune 贡献 #3）。</li>
+<li><strong>自定义堆叠与平铺位置</strong> —— 在<strong>菜单栏 → 布局 → 位置</strong>中可为堆叠/平铺选择屏幕四角（左上角、右上角、左下角、右下角）；在堆叠模式下，直接从标题条拖动任意便签松手后，整组便签会停在拖放处并自动记住该自定义位置（#4）。</li>
+</ul>
+<h4>修复</h4>
+<ul>
+<li><strong>浮窗正文拖选文字</strong> —— 修复 v2.12 中在浮窗正文区域按住鼠标左键拖动选字时整个窗口跟着移动的问题（#5、#6）。现在拖选正文恢复正常，顶部标题条在激活与非激活状态下均可直接一次拖走窗口。</li>
+</ul>
+<h4>改进</h4>
+<ul>
+<li><strong>Markdown 引擎升级至 v0.54.0</strong> —— 同步 <code>markdown-engine-native</code> 的最新排版与编辑改进。</li>
+</ul>
+<h4>变更</h4>
+<ul>
+<li><strong>清空全部内容</strong>从「设置 → 通用」移至管理窗口的「数据」菜单，与导入/导出操作归在一起。</li>
+</ul>
+<p><a href="https://github.com/xVanTuring/Perch/releases/tag/v2.13.0">在 GitHub 查看完整更新 →</a></p>
+      ]]></description>
+      <description xml:lang="ja"><![CDATA[
+<h4>新機能</h4>
+<ul>
+<li><strong>日本語に対応</strong> —— 設定、メニュー、相対日時表示、Markdownエディタのコンテキストメニューを含め、アプリ全体で日本語を利用できるようになりました（#3 で貢献いただいた @arafune さんに感謝します）。</li>
+<li><strong>スタック・タイルの配置位置をカスタマイズ</strong> —— <strong>メニューバー → レイアウト → 位置</strong> から、スタック・タイルそれぞれの基準位置を画面の四隅（左上 / 右上 / 左下 / 右下）から選択できます。スタックモードでは、任意の付箋のタイトルバーをドラッグして好きな位置に配置し、そのカスタム位置を保存することもできます（#4）。</li>
+</ul>
+<h4>修正</h4>
+<ul>
+<li><strong>フローティングノート内のドラッグ選択</strong> —— v2.12 でフローティングノート本文をドラッグして文字選択しようとするとウィンドウ自体が移動してしまう問題を修正しました（#5、#6）。本文でのドラッグ選択が正常に機能し、タイトルバーのドラッグでウィンドウを移動できます。</li>
+</ul>
+<h4>改善</h4>
+<ul>
+<li><strong>Markdownエンジンを v0.54.0 にアップデート</strong> —— <code>markdown-engine-native</code> の最新のレイアウト・編集改善を取り込みました。</li>
+</ul>
+<h4>変更</h4>
+<ul>
+<li><strong>すべての内容をクリア</strong> を「設定 → 一般」から管理ウィンドウの「データ」メニュー（エクスポート・インポートと同じ場所）へ移動しました。</li>
+</ul>
+<p><a href="https://github.com/xVanTuring/Perch/releases/tag/v2.13.0">GitHub でリリースノート全文を見る →</a></p>
+      ]]></description>
+      <enclosure url="https://github.com/xVanTuring/Perch/releases/download/v2.13.0/Perch-2.13.0.zip" length="15325716" type="application/octet-stream" sparkle:edSignature="Su98EBgEguxwEMdkp6+7jRkpmtY76i9xn1e33yYCP8zFRHB47SxqPIwQ0SIZj2xi1OdFT0eQYe0e1wqLGBz7AA==" />
+    </item>
+    <item>
       <title>v2.12.0</title>
       <pubDate>Fri, 04 Dec 2026 07:20:49 +0000</pubDate>
       <sparkle:version>31</sparkle:version>
