@@ -75,6 +75,9 @@ struct TitleDoubleClickHit: NSViewRepresentable {
         private var downLocation: NSPoint = .zero
         private static let dragThreshold: CGFloat = 4
 
+        /// 浮窗未激活时从标题条直接按下拖动也能一次拖走,不必先点一下激活再拖。
+        override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+
         override func mouseDown(with event: NSEvent) {
             if event.clickCount == 2, let onDoubleClick {
                 pendingDownEvent = nil

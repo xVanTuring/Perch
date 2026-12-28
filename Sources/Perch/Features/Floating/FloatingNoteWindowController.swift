@@ -212,7 +212,11 @@ final class FloatingNoteWindowController: NSObject, NSWindowDelegate {
         w.collectionBehavior = initialCollectionBehavior
         // ⌘H 隐藏 App 时便签留在桌面上,见 AppDelegate.hidePerchAction。
         w.canHide = false
-        w.isMovableByWindowBackground = true
+        // 禁止窗口背景拖动:浮窗拖窗完全交给顶部标题条的 `TitleDoubleClickHit`
+        // (`window.performDrag(with:)`),避免 AppKit 把正文区 `MarkdownEditorView`
+        // (非不透明 NSView,`mouseDownCanMoveWindow` 默认为 true)里的鼠标拖选文字
+        // 拦截成拖窗(GitHub #5 #6)。
+        w.isMovableByWindowBackground = false
         w.isOpaque = false
         w.backgroundColor = .clear
         w.hasShadow = true
