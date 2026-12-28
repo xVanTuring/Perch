@@ -5,6 +5,7 @@
   var ZH = {
     "nav.features": "功能",
     "nav.download": "下载",
+    "nav.sponsor": "赞助",
 
     "hero.eyebrow": "原生 · 菜单栏常驻 · macOS 15+",
     "hero.title": "常驻菜单栏的便签。",
@@ -68,13 +69,15 @@
 
     "dl.title": "获取 Perch",
     "dl.body": "免费开源。下载已签名、已公证的构建 —— 之后会自动更新。",
-    "dl.all": "全部版本"
+    "dl.all": "全部版本",
+    "dl.sponsor": "在 Patreon 赞助支持"
   };
 
   // ---- Japanese strings. ----
   var JA = {
     "nav.features": "機能",
     "nav.download": "ダウンロード",
+    "nav.sponsor": "支援",
 
     "hero.eyebrow": "ネイティブ · メニューバー常駐 · macOS 15+",
     "hero.title": "メニューバーに常駐する付箋アプリ。",
@@ -138,7 +141,8 @@
 
     "dl.title": "Perch を入手",
     "dl.body": "無料・オープンソース。署名・公証済みビルドをダウンロードすれば、以降は自動でアップデートされます。",
-    "dl.all": "すべてのリリース"
+    "dl.all": "すべてのリリース",
+    "dl.sponsor": "Patreon で支援する"
   };
 
   var TITLES = {

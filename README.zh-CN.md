@@ -90,7 +90,7 @@ Perch 是一款 macOS 15+ 原生便签 / 速记工具。无 Dock 图标，常驻
 - iCloud 同步已下线。之前开过同步的，同步过的数据本来就在本机的库里，升级后都还在；只是多台 Mac 之间不再互相同步。要把便签带到另一台 Mac，在一台备份、到另一台恢复（见上文「导入 / 导出 / 备份」，恢复按 UUID 去重）。
 
 ### 多语言
-- 内置中文 / 英文，跟随系统或在 Settings → General 强制指定。
+- 内置中文 / 英文 / 日文，跟随系统或在 Settings → General 强制指定。
 
 ### 数据安全
 - 加载失败时**不再静默销毁** — 会把数据备份到
@@ -118,6 +118,13 @@ Perch 是一款 macOS 15+ 原生便签 / 速记工具。无 Dock 图标，常驻
 
 构建、项目结构、打包发布与 CloudKit schema 流程见
 **[DEV.zh-CN.md](./DEV.zh-CN.md)**（更深入的架构讲解见 [CLAUDE.md](./CLAUDE.md)）。
+
+---
+
+## 赞助支持
+
+Perch 完全免费且开源。如果它对你的日常工作有帮助，欢迎在
+[Patreon](https://www.patreon.com/cw/xvanturing) 上赞助支持后续开发。
 
 ---
 

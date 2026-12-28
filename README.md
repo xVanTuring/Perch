@@ -101,8 +101,8 @@ icon — it lives in the menu bar and stays out of the way until you need it.
   the other (see Import / Export / Backup above — restore dedupes by UUID).
 
 ### Localization
-- Bundled English and Simplified Chinese; follows the system locale by default,
-  can be forced in Settings → General.
+- Bundled English, Simplified Chinese, and Japanese; follows the system locale by
+  default, or pick a language in Settings → General.
 
 ### Data safety
 - On store load failure, Perch **never silently nukes the database** — it backs
@@ -132,6 +132,13 @@ icon — it lives in the menu bar and stays out of the way until you need it.
 Building from source, project layout, packaging & release, and the CloudKit
 schema workflow are documented in **[DEV.md](./DEV.md)** (architecture
 deep-dive in [CLAUDE.md](./CLAUDE.md)).
+
+---
+
+## Support
+
+Perch is free and open source. If it helps your daily workflow, you can support
+continued development on [Patreon](https://www.patreon.com/cw/xvanturing).
 
 ---
 
