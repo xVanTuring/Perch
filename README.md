@@ -139,7 +139,7 @@ deep-dive in [CLAUDE.md](./CLAUDE.md)).
 
 Perch is free and open source. If it helps your daily workflow, you can support
 continued development on [Ko-fi](https://ko-fi.com/xvanturing) or
-[Patreon](https://www.patreon.com/cw/xvanturing).
+[Patreon](https://www.patreon.com/xvanturing).
 
 ---
 
