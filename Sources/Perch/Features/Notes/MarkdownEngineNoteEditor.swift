@@ -177,11 +177,50 @@ enum NoteEditorLook {
 
     /// 引擎右键菜单里的文字(剪切、表格操作、拼写建议……)跟 Perch 自己的语言设置走:
     /// Perch 的语言能在设置里切换,不跟系统,而引擎默认看 App 包的本地化(Perch.app 没有 .lproj)。
-    /// 中文用引擎自带的那套。建第一个编辑器前调一次。
+    /// 中文用引擎自带的那套,日文在这里补齐映射。建第一个编辑器前调一次。
     static func installStrings() { _ = stringsInstalled }
     private static let stringsInstalled: Void = {
         MDStrings.localize = { key in
-            LocalizationManager.shared.effective == .chinese ? (MDStrings.zhHans[key] ?? key) : key
+            switch LocalizationManager.shared.effective {
+            case .chinese:  return MDStrings.zhHans[key] ?? key
+            case .japanese: return mdStringsJa[key] ?? key
+            default:        return key
+            }
         }
     }()
+
+    private static let mdStringsJa: [String: String] = [
+        "Properties": "プロパティ",
+        "No Guesses Found": "修正候補がありません",
+        "Ignore Spelling": "スペルを無視",
+        "Learn Spelling": "スペルを学習",
+        "Cut": "カット",
+        "Copy": "コピー",
+        "Paste": "ペースト",
+        "Select All": "すべてを選択",
+        "Table": "表",
+        "Insert Row Above": "上に行を挿入",
+        "Insert Row Below": "下に行を挿入",
+        "Insert Column Left": "左に列を挿入",
+        "Insert Column Right": "右に列を挿入",
+        "Delete Row": "行を削除",
+        "Delete Column": "列を削除",
+        "Move Row Up": "行を上へ移動",
+        "Move Row Down": "行を下へ移動",
+        "Move Column Left": "列を左へ移動",
+        "Move Column Right": "列を右へ移動",
+        "Merge Right": "右と結合",
+        "Merge Down": "下と結合",
+        "Unmerge Cells": "セルの結合を解除",
+        "Align Column": "列の配置",
+        "Align Left": "左揃え",
+        "Align Center": "中央揃え",
+        "Align Right": "右揃え",
+        "No Alignment": "配置なし",
+        "Don't Wrap Column": "この列を折り返さない",
+        "Hide": "隠す",
+        "Unhide": "表示する",
+        "Fold All": "すべて折りたたむ",
+        "Unfold All": "すべて展開",
+    ]
 }
