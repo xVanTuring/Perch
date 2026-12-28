@@ -9,7 +9,7 @@
 
     "hero.eyebrow": "原生 · 菜单栏常驻 · macOS 15+",
     "hero.title": "常驻菜单栏的便签。",
-    "hero.lede": "macOS 原生便签与速记 —— 全局快捷键、多窗浮窗、Markdown，可选 iCloud 同步。无 Dock 图标，不占地方。",
+    "hero.lede": "macOS 原生便签与速记 —— 全局快捷键、多窗浮窗、Markdown，可选 iCloud 文件夹同步。无 Dock 图标，不占地方。",
     "hero.download": "下载 macOS 版",
     "hero.github": "在 GitHub 查看",
     "hero.req": "需要 macOS 15.0 或更高版本 · 免费开源 · 通过 Sparkle 自动更新",
@@ -55,8 +55,8 @@
     "g.io.title": "导入 · 导出 · 备份",
     "g.io.body": "单条或批量 Markdown 导出，以及整库导出 / 导入（SQLite 或 Markdown）。Restore 按 UUID 去重，不覆盖现有数据。",
 
-    "g.icloud.title": "可选 iCloud 同步",
-    "g.icloud.body": "默认关闭。开启后走 NSPersistentCloudKitContainer 跨 Mac 实时同步。已验证中国区 iCloud。",
+    "g.icloud.title": "可选 iCloud 文件夹同步",
+    "g.icloud.body": "默认关闭。开启后通过 iCloud 云盘文件夹在多台 Mac 之间同步便签、分组和图片，也支持选择 Dropbox、Syncthing 等工具管理的同步文件夹。",
 
     "g.l10n.title": "多语言支持",
     "g.l10n.body": "内置英文、简体中文与日文。默认跟随系统语言，也可在设置 → 通用中自由切换。",
@@ -81,7 +81,7 @@
 
     "hero.eyebrow": "ネイティブ · メニューバー常駐 · macOS 15+",
     "hero.title": "メニューバーに常駐する付箋アプリ。",
-    "hero.lede": "macOS ネイティブの付箋とクイックキャプチャ —— グローバルショートカット、複数フローティングウィンドウ、Markdown、任意で使える iCloud 同期。Dock アイコンなしですっきり使えます。",
+    "hero.lede": "macOS ネイティブの付箋とクイックキャプチャ —— グローバルショートカット、複数フローティングウィンドウ、Markdown、任意で使える iCloud フォルダ同期。Dock アイコンなしですっきり使えます。",
     "hero.download": "macOS 版をダウンロード",
     "hero.github": "GitHub で見る",
     "hero.req": "macOS 15.0 以降が必要 · 無料・オープンソース · Sparkle で自動アップデート",
@@ -127,8 +127,8 @@
     "g.io.title": "インポート・エクスポート・バックアップ",
     "g.io.body": "単体・一括の Markdown エクスポートに加え、ライブラリ全体の SQLite / Markdown エクスポートとインポートに対応。UUID で重複をスキップするため安全に復元できます。",
 
-    "g.icloud.title": "任意で使える iCloud 同期",
-    "g.icloud.body": "初期設定ではオフ。オンにすると複数の Mac 間でノートを同期できます。",
+    "g.icloud.title": "任意で使える iCloud フォルダ同期",
+    "g.icloud.body": "初期設定ではオフ。オンにすると iCloud Drive のフォルダ経由で複数の Mac 間にノート・グループ・画像を同期できます。Dropbox や Syncthing などの同期フォルダにも対応します。",
 
     "g.l10n.title": "多言語対応",
     "g.l10n.body": "英語・簡体字中国語・日本語を内蔵。システム言語に自動追従するほか、「設定 → 一般」から手動で切り替えられます。",

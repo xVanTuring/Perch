@@ -2,7 +2,7 @@
 
 English · [简体中文](./README.zh-CN.md)
 
-> Native macOS sticky notes — menubar-resident, global hotkey capture, multi-window floats, Markdown.
+> Native macOS sticky notes — menubar-resident, global hotkey capture, multi-window floats, Markdown, optional iCloud folder sync.
 
 Perch is a native sticky-notes / quick-capture app for macOS 15+. No Dock
 icon — it lives in the menu bar and stays out of the way until you need it.
@@ -93,12 +93,15 @@ icon — it lives in the menu bar and stays out of the way until you need it.
 - Restore is **non-destructive** — it dedupes by UUID and skips notes already
   present, so it never overwrites your current data.
 
-### Storage
-- Notes are stored only on this Mac (`~/Library/Application Support/Perch/`).
-- iCloud sync has been removed. If you used it, everything it synced is already
-  in the local store and stays there after updating; your Macs just stop syncing
-  with each other. To move notes to another Mac, back up on one and restore on
-  the other (see Import / Export / Backup above — restore dedupes by UUID).
+### Storage & Sync
+- Notes are stored locally on this Mac (`~/Library/Application Support/Perch/`).
+- **Optional iCloud folder sync** (Settings → Sync, off by default): syncs
+  notes, groups, and images across your Macs through a folder in iCloud Drive
+  (default `iCloud Drive/Perch`). Each Mac writes only its own files and Perch
+  merges them automatically; simultaneous edits on two Macs are preserved as a
+  separate note in the "Sync conflicts" group.
+- You can also choose a folder synced by another tool (such as Dropbox or
+  Syncthing) — just point every Mac to the same folder.
 
 ### Localization
 - Bundled English, Simplified Chinese, and Japanese; follows the system locale by
