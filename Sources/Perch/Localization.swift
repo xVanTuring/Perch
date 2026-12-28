@@ -65,8 +65,10 @@ enum LocKey: String {
     case menuDisplay
     case menuUpdateAvailable
 
-    // Layout modes
+    // Layout modes & anchor positions
     case layoutFree, layoutStack, layoutTile
+    case layoutPositionSection, layoutPosTopLeft, layoutPosTopRight
+    case layoutPosBottomLeft, layoutPosBottomRight, layoutPosCustom
 
     // NoteSort
     case sortDateEdited, sortDateCreated, sortTitle
@@ -287,6 +289,10 @@ enum L {
         .menuUpdateAvailable: "Update to %@ available…",
 
         .layoutFree: "Free Layout", .layoutStack: "Stack", .layoutTile: "Tile",
+        .layoutPositionSection: "Position",
+        .layoutPosTopLeft: "Top Left", .layoutPosTopRight: "Top Right",
+        .layoutPosBottomLeft: "Bottom Left", .layoutPosBottomRight: "Bottom Right",
+        .layoutPosCustom: "Custom",
 
         .sortDateEdited: "Date Edited", .sortDateCreated: "Date Created", .sortTitle: "Title",
 
@@ -657,6 +663,12 @@ enum L {
         .layoutFree: "フリーレイアウト",
         .layoutStack: "スタック",
         .layoutTile: "タイル",
+        .layoutPositionSection: "位置",
+        .layoutPosTopLeft: "左上",
+        .layoutPosTopRight: "右上",
+        .layoutPosBottomLeft: "左下",
+        .layoutPosBottomRight: "右下",
+        .layoutPosCustom: "カスタム",
         .sortDateEdited: "変更日",
         .sortDateCreated: "作成日",
         .sortTitle: "タイトル",
@@ -1008,6 +1020,10 @@ enum L {
         .menuUpdateAvailable: "有新版本 %@ 可更新…",
 
         .layoutFree: "自由布局", .layoutStack: "堆叠", .layoutTile: "平铺",
+        .layoutPositionSection: "位置",
+        .layoutPosTopLeft: "左上角", .layoutPosTopRight: "右上角",
+        .layoutPosBottomLeft: "左下角", .layoutPosBottomRight: "右下角",
+        .layoutPosCustom: "自定义",
 
         .sortDateEdited: "编辑时间", .sortDateCreated: "创建时间", .sortTitle: "标题",
 

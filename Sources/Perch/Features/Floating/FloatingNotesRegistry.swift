@@ -27,6 +27,43 @@ enum LayoutMode: String, CaseIterable {
     }
 }
 
+/// Stack / Tile 布局的预设停靠角。
+enum LayoutAnchor: String, CaseIterable {
+    case topLeft, topRight, bottomLeft, bottomRight
+
+    var label: String {
+        switch self {
+        case .topLeft:     return L.t(.layoutPosTopLeft)
+        case .topRight:    return L.t(.layoutPosTopRight)
+        case .bottomLeft:  return L.t(.layoutPosBottomLeft)
+        case .bottomRight: return L.t(.layoutPosBottomRight)
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .topLeft:     return "rectangle.inset.topleft.filled"
+        case .topRight:    return "rectangle.inset.topright.filled"
+        case .bottomLeft:  return "rectangle.inset.bottomleft.filled"
+        case .bottomRight: return "rectangle.inset.bottomright.filled"
+        }
+    }
+
+    var isRight: Bool { self == .topRight || self == .bottomRight }
+    var isBottom: Bool { self == .bottomLeft || self == .bottomRight }
+}
+
+/// Stack 模式下用户拖动保存的自定义停靠点(归一化到目标屏 visibleFrame,
+/// 换屏/改分辨率时仍落在屏幕可见区内)。
+private struct StackCustomAnchor: Codable, Equatable {
+    /// 水平锚点在 visibleFrame.width 中的比例(0...1):
+    /// `alignRight == true` 时代表右边缘位置,否则代表左边缘位置。
+    let relEdgeX: CGFloat
+    /// 堆叠最上方一张(index 0)顶边距离 visibleFrame.maxY 的比例(0...1)。
+    let relTop: CGFloat
+    let alignRight: Bool
+}
+
 /// 跟踪所有当前打开的悬浮便签,保证一条笔记最多一个浮窗。
 final class FloatingNotesRegistry {
     /// 单实例引用。所有权在 AppDelegate 的 `private let floating`(全程存活),
@@ -70,6 +107,44 @@ final class FloatingNotesRegistry {
         let raw = UserDefaults.standard.string(forKey: FloatingNotesRegistry.layoutModeKey) ?? ""
         return LayoutMode(rawValue: raw) ?? .normal
     }()
+
+    /// Stack 预设停靠角(默认右上,与历史行为一致)。
+    private static let stackAnchorKey = "Noticky.stackAnchor"
+    private(set) var stackAnchor: LayoutAnchor = {
+        let raw = UserDefaults.standard.string(forKey: FloatingNotesRegistry.stackAnchorKey) ?? ""
+        return LayoutAnchor(rawValue: raw) ?? .topRight
+    }()
+
+    /// Tile 预设停靠角(默认左上,与历史行为一致)。
+    private static let tileAnchorKey = "Noticky.tileAnchor"
+    private(set) var tileAnchor: LayoutAnchor = {
+        let raw = UserDefaults.standard.string(forKey: FloatingNotesRegistry.tileAnchorKey) ?? ""
+        return LayoutAnchor(rawValue: raw) ?? .topLeft
+    }()
+
+    /// Stack 模式下用户手动拖放保存的自定义位置;非 nil 时优先于 `stackAnchor`。
+    /// 从菜单选任意预设角会清空它并回到对应角。
+    private static let stackCustomAnchorKey = "Noticky.stackCustomAnchor"
+    private var stackCustomAnchor: StackCustomAnchor? = {
+        guard let data = UserDefaults.standard.data(forKey: FloatingNotesRegistry.stackCustomAnchorKey) else {
+            return nil
+        }
+        return try? JSONDecoder().decode(StackCustomAnchor.self, from: data)
+    }()
+
+    /// 当前模式下生效的预设停靠角;Free 模式或 Stack 处于自定义拖放位置时返回 nil。
+    var currentLayoutAnchor: LayoutAnchor? {
+        switch layoutMode {
+        case .normal: return nil
+        case .stack:  return stackCustomAnchor == nil ? stackAnchor : nil
+        case .tile:   return tileAnchor
+        }
+    }
+
+    /// Stack 模式是否正使用用户拖动保存的自定义位置(供菜单显示「自定义」勾选)。
+    var isStackCustomPosition: Bool {
+        layoutMode == .stack && stackCustomAnchor != nil
+    }
 
     /// 「分组可见性过滤器」——被**隐藏**的分组 id 集合(多选)。空集 = 全部可见
     /// (默认)。存的是 `NoteGroup.id`;未分组便签用 `ungroupedSentinel` 代表。
@@ -298,6 +373,33 @@ final class FloatingNotesRegistry {
         applyLayout()
     }
 
+    /// 切换当前模式(Stack / Tile)的预设停靠角并立刻重排。
+    /// Stack 模式下同时清除自定义拖放位置,回到所选角落。
+    func setLayoutAnchor(_ anchor: LayoutAnchor) {
+        switch layoutMode {
+        case .normal:
+            return
+        case .stack:
+            stackAnchor = anchor
+            UserDefaults.standard.set(anchor.rawValue, forKey: Self.stackAnchorKey)
+            saveStackCustomAnchor(nil)
+            applyStackLayout()
+        case .tile:
+            tileAnchor = anchor
+            UserDefaults.standard.set(anchor.rawValue, forKey: Self.tileAnchorKey)
+            applyTileLayout()
+        }
+    }
+
+    private func saveStackCustomAnchor(_ anchor: StackCustomAnchor?) {
+        stackCustomAnchor = anchor
+        if let anchor, let data = try? JSONEncoder().encode(anchor) {
+            UserDefaults.standard.set(data, forKey: Self.stackCustomAnchorKey)
+        } else {
+            UserDefaults.standard.removeObject(forKey: Self.stackCustomAnchorKey)
+        }
+    }
+
     /// 按当前模式重排所有浮窗。`.normal` 是 no-op。
     /// AppDelegate 在启动 restore 完毕也会调一次,保证启动时回到上次的模式。
     /// `onScreen` 显式给定时(menubar「移到屏 X」),layout 锚到这块屏;
@@ -310,16 +412,15 @@ final class FloatingNotesRegistry {
         }
     }
 
-    /// macOS 经典 cascade。**保留每张原尺寸**,各张右边对齐;每张顶部比前一张
-    /// 顶部低 `stepY`,按 displayOrder 排,index 0 在 cascade 最上方,末尾(最近
-    /// 选中的)在最下方完整可见。z-order 按 displayOrder 依次 orderFront,最终
-    /// 末尾那张在最前。
+    /// macOS 经典 cascade。**保留每张原尺寸**,按停靠位置(四角预设或用户拖动保存
+    /// 的自定义位置)左/右对齐;每张顶部比前一张顶部低 `stepY`,按 displayOrder 排,
+    /// index 0 在 cascade 最上方,末尾(最近选中的)在最下方完整可见。z-order 按
+    /// displayOrder 依次 orderFront,最终末尾那张在最前。
     private func applyStackLayout(onScreen: NSScreen? = nil) {
         guard let screen = onScreen ?? activeScreen() else { return }
         let visible = screen.visibleFrame
         let margin: CGFloat = 16
         let stepY: CGFloat = 36
-        let rightX = visible.maxX - margin
 
         // 只排「当前 Space + 可见」的窗:
         // - hideAll / 分组切换藏起来的窗不该占 cascade 槽位。
@@ -330,12 +431,46 @@ final class FloatingNotesRegistry {
             .filter { $0.isWindowVisible && $0.isOnActiveSpace }
         guard !cascadeWCs.isEmpty else { return }
 
-        let firstTopY = visible.maxY - margin
+        let alignRight: Bool
+        let anchorX: CGFloat
+        let firstTopY: CGFloat
+        let clampBottom: Bool
+
+        if let custom = stackCustomAnchor {
+            alignRight = custom.alignRight
+            anchorX = visible.minX + custom.relEdgeX * visible.width
+            let rawFirstTopY = visible.maxY - custom.relTop * visible.height
+            let frontH = cascadeWCs.last?.currentFrame?.height ?? 280
+            let minFirstTopY = visible.minY + CGFloat(cascadeWCs.count - 1) * stepY + min(frontH, visible.height)
+            let maxFirstTopY = visible.maxY - 4
+            firstTopY = minFirstTopY <= maxFirstTopY
+                ? min(max(rawFirstTopY, minFirstTopY), maxFirstTopY)
+                : maxFirstTopY
+            clampBottom = true
+        } else {
+            alignRight = stackAnchor.isRight
+            anchorX = alignRight ? (visible.maxX - margin) : (visible.minX + margin)
+            if stackAnchor.isBottom {
+                // 底部停靠:最前面那张(末尾)贴底边,旧便签依次向上露出标题条。
+                let frontH = cascadeWCs.last?.currentFrame?.height ?? 280
+                let rawFirstTopY = visible.minY + margin + frontH + CGFloat(cascadeWCs.count - 1) * stepY
+                firstTopY = min(rawFirstTopY, visible.maxY - margin)
+                clampBottom = true
+            } else {
+                firstTopY = visible.maxY - margin
+                clampBottom = false
+            }
+        }
+
         for (i, wc) in cascadeWCs.enumerated() {
             guard let frame = wc.currentFrame else { continue }
             let topY = firstTopY - CGFloat(i) * stepY
-            let origin = NSPoint(x: rightX - frame.width, y: topY - frame.height)
-            wc.animateFrame(NSRect(origin: origin, size: frame.size))
+            let rawX = alignRight ? (anchorX - frame.width) : anchorX
+            let maxX = max(visible.minX, visible.maxX - frame.width)
+            let x = min(max(rawX, visible.minX), maxX)
+            let rawY = topY - frame.height
+            let y = clampBottom ? max(rawY, visible.minY) : rawY
+            wc.animateFrame(NSRect(origin: NSPoint(x: x, y: y), size: frame.size))
         }
 
         // z-order 重排:依次 orderFront,最后一个(最近选中的)在最前。
@@ -347,7 +482,8 @@ final class FloatingNotesRegistry {
     /// 平铺:**保留每张当前尺寸**,只重排位置。先按 displayOrder 决定迭代顺序;
     /// 但**用户拖动一张后会先把 displayOrder 按当前可视位置重排**,然后再 tile。
     /// 这样拖到哪儿,松手 reflow 后那张就在哪个 slot,其它顺移补位。
-    /// shelf packing:左→右一行,装不下换行,行高 = 该行最高的那张。
+    /// shelf packing:按 `tileAnchor` 四角决定水平方向(左→右或右→左)与换行方向
+    /// (向下或向上),行高 = 该行最高的那张。
     private func applyTileLayout(onScreen: NSScreen? = nil) {
         guard let screen = onScreen ?? activeScreen() else { return }
         let visible = screen.visibleFrame
@@ -357,9 +493,10 @@ final class FloatingNotesRegistry {
         let padding: CGFloat = 12
         let leftEdge = visible.minX + margin
         let rightLimit = visible.maxX - margin
+        let anchor = tileAnchor
 
-        var x = leftEdge
-        var rowTopY = visible.maxY - margin
+        var cursorX = anchor.isRight ? rightLimit : leftEdge
+        var rowEdgeY = anchor.isBottom ? (visible.minY + margin) : (visible.maxY - margin)
         var rowMaxH: CGFloat = 0
         var anyInRow = false
 
@@ -373,17 +510,19 @@ final class FloatingNotesRegistry {
             let w = frame.width
             let h = frame.height
 
-            if anyInRow, x + w > rightLimit {
-                x = leftEdge
-                rowTopY -= rowMaxH + padding
+            let overflows = anchor.isRight ? (cursorX - w < leftEdge) : (cursorX + w > rightLimit)
+            if anyInRow, overflows {
+                cursorX = anchor.isRight ? rightLimit : leftEdge
+                rowEdgeY += anchor.isBottom ? (rowMaxH + padding) : -(rowMaxH + padding)
                 rowMaxH = 0
                 anyInRow = false
             }
 
-            let origin = NSPoint(x: x, y: rowTopY - h)
-            wc.animateFrame(NSRect(origin: origin, size: frame.size))
+            let x = anchor.isRight ? (cursorX - w) : cursorX
+            let y = anchor.isBottom ? rowEdgeY : (rowEdgeY - h)
+            wc.animateFrame(NSRect(origin: NSPoint(x: x, y: y), size: frame.size))
 
-            x += w + padding
+            cursorX += anchor.isRight ? -(w + padding) : (w + padding)
             rowMaxH = max(rowMaxH, h)
             anyInRow = true
         }
@@ -486,13 +625,17 @@ final class FloatingNotesRegistry {
         applyStackLayout(onScreen: screenForWindow(id: id))
     }
 
-    /// 用户结束拖动/缩放浮窗(非 animateFrame 触发的位移)。tile 模式下按当前
-    /// 可视位置重排 displayOrder,再 reflow,实现「拖到哪儿就停在哪儿」。stack
-    /// 模式下不重排,直接 reflow 把它弹回 cascade 位置。
+    /// 用户结束拖动/缩放浮窗(非 animateFrame 触发的位移)。
+    /// - normal:仅更新被拖那条的归属显示器。
+    /// - stack:仅当 `isDrag == true`(标题条 `performDrag` 返回)时,将拖放处保存为
+    ///         自定义堆叠位置并让整组跟随;缩放/预设尺寸等非拖动操作保持现有停靠位
+    ///         置不变、原地重排。
+    /// - tile:`isDrag == true` 时按当前可视位置重排 displayOrder 再 reflow;
+    ///        仅缩放时保持原次序、按新尺寸重排。
     ///
     /// **关键**:layout 锚到"被拖窗当前所在屏",而不是 activeScreen 默认的
     /// "最老窗所在屏" —— 用户拖到新屏就是想让整组跟过去,锁回去等于撤销操作。
-    fileprivate func notifyUserMoveEnded(id: NSManagedObjectID) {
+    fileprivate func notifyUserMoveEnded(id: NSManagedObjectID, isDrag: Bool) {
         let draggedScreen = screenForWindow(id: id)
         switch layoutMode {
         case .normal:
@@ -503,13 +646,36 @@ final class FloatingNotesRegistry {
         case .stack:
             // 整组跟随拖动落到 draggedScreen → 整组的归属显示器都记成该屏。
             rememberDisplayForVisibleGroup(draggedScreen)
+            if isDrag, let screen = draggedScreen ?? activeScreen() {
+                updateStackCustomAnchor(fromDragged: id, on: screen)
+            }
             applyStackLayout(onScreen: draggedScreen)
         case .tile:
             rememberDisplayForVisibleGroup(draggedScreen)
-            sortDisplayOrderByCurrentPosition()
-            persistDisplayOrder()
+            if isDrag {
+                sortDisplayOrderByCurrentPosition()
+                persistDisplayOrder()
+            }
             applyTileLayout(onScreen: draggedScreen)
         }
+    }
+
+    /// 根据 Stack 模式下被拖动便签的落点反推出整组堆叠的锚点并持久化。
+    /// 被拖便签停在用户松手的位置,其余便签围绕它按 cascade 对齐。
+    private func updateStackCustomAnchor(fromDragged id: NSManagedObjectID, on screen: NSScreen) {
+        let cascadeWCs = displayOrder.compactMap { windows[$0] }
+            .filter { $0.isWindowVisible && $0.isOnActiveSpace }
+        guard let draggedWC = windows[id],
+              let idx = cascadeWCs.firstIndex(where: { $0 === draggedWC }),
+              let frame = draggedWC.currentFrame else { return }
+        let visible = screen.visibleFrame
+        let stepY: CGFloat = 36
+        let alignRight = frame.midX >= visible.midX
+        let edgeX = alignRight ? frame.maxX : frame.minX
+        let relEdgeX = min(max((edgeX - visible.minX) / max(visible.width, 1), 0), 1)
+        let firstTopY = frame.maxY + CGFloat(idx) * stepY
+        let relTop = min(max((visible.maxY - firstTopY) / max(visible.height, 1), 0), 1)
+        saveStackCustomAnchor(StackCustomAnchor(relEdgeX: relEdgeX, relTop: relTop, alignRight: alignRight))
     }
 
     /// 把某条便签的「归属显示器」记成给定屏(nil / 拿不到 UUID → 不动)。
@@ -534,16 +700,23 @@ final class FloatingNotesRegistry {
         return Self.dominantScreen(for: frame)
     }
 
-    /// 按浮窗当前 frame 的视觉位置(reading order:上→下,左→右)重排 displayOrder。
-    /// tile 模式下用户拖动后用,把拖到的位置反映到队列顺序。
+    /// 按浮窗当前 frame 的视觉位置重排 displayOrder,方向与 `tileAnchor` 一致:
+    /// 顶部停靠按上→下、底部停靠按下→上;左侧停靠按左→右、右侧停靠按右→左。
     private func sortDisplayOrderByCurrentPosition() {
-        let rowThreshold: CGFloat = 40   // 顶边差距 < 40pt 视为同一行
+        let rowThreshold: CGFloat = 40   // 行边差距 < 40pt 视为同一行
+        let anchor = tileAnchor
         displayOrder.sort { a, b in
             guard let fa = windows[a]?.currentFrame, let fb = windows[b]?.currentFrame else { return false }
-            if abs(fa.maxY - fb.maxY) > rowThreshold {
-                return fa.maxY > fb.maxY  // 顶部更高的(maxY 更大)在前
+            if anchor.isBottom {
+                if abs(fa.minY - fb.minY) > rowThreshold {
+                    return fa.minY < fb.minY
+                }
+            } else {
+                if abs(fa.maxY - fb.maxY) > rowThreshold {
+                    return fa.maxY > fb.maxY
+                }
             }
-            return fa.minX < fb.minX        // 同行按左边
+            return anchor.isRight ? (fa.maxX > fb.maxX) : (fa.minX < fb.minX)
         }
     }
 
@@ -823,8 +996,8 @@ final class FloatingNotesRegistry {
             onBecameKey: { [weak self] in
                 self?.notifyWindowBecameKey(id: id)
             },
-            onUserMoveEnded: { [weak self] in
-                self?.notifyUserMoveEnded(id: id)
+            onUserMoveEnded: { [weak self] isDrag in
+                self?.notifyUserMoveEnded(id: id, isDrag: isDrag)
             }
         )
         wc.show(cascadeIndex: cascade)

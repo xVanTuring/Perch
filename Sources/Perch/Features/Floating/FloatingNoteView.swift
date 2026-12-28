@@ -21,6 +21,7 @@ struct FloatingNoteView: View {
     let onArchive: () -> Void
     let onToggleCollapse: () -> Void
     let onPickSize: (NSSize) -> Void
+    let onDragEnded: () -> Void
 
     private var palette: StickyPalette {
         guard !note.isDeleted, note.managedObjectContext != nil else { return .yellow }
@@ -128,7 +129,10 @@ struct FloatingNoteView: View {
             // 的原生 view(NSHostingView 吞 mouseDown,isMovableByWindowBackground
             // 管不到)。设置关掉时只是不传双击回调。
             VStack {
-                TitleDoubleClickHit(onDoubleClick: doubleClickToCollapseEnabled ? onToggleCollapse : nil)
+                TitleDoubleClickHit(
+                    onDoubleClick: doubleClickToCollapseEnabled ? onToggleCollapse : nil,
+                    onDragEnded: onDragEnded
+                )
                     .frame(height: stripHeight)
                 Spacer(minLength: 0)
             }

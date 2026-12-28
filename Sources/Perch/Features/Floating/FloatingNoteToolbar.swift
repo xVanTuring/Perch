@@ -66,9 +66,12 @@ struct NoteTitleBar: View {
 struct TitleDoubleClickHit: NSViewRepresentable {
     /// nil = 双击折叠关闭,只保留拖窗。
     let onDoubleClick: (() -> Void)?
+    /// 用户通过标题条真正完成一次拖窗(`performDrag` 返回)后的回调。
+    let onDragEnded: (() -> Void)?
 
     final class HitView: NSView {
         var onDoubleClick: (() -> Void)?
+        var onDragEnded: (() -> Void)?
         /// 当前一次 mouseDown 的原始事件,等到 mouseDragged 越过阈值时拿它当
         /// performDrag 的 anchor。判定为双击 / mouseUp 后清空。
         private var pendingDownEvent: NSEvent?
@@ -94,9 +97,11 @@ struct TitleDoubleClickHit: NSViewRepresentable {
             let dy = event.locationInWindow.y - downLocation.y
             if dx * dx + dy * dy >= Self.dragThreshold * Self.dragThreshold {
                 pendingDownEvent = nil
-                // performDrag 进 modal 循环直到 mouseUp;期间 windowDidMove 正常触发,
-                // 用户是真在拖,reflow 应该走。
+                // performDrag 进 modal 循环直到 mouseUp 才返回;返回时窗体已在最终
+                // 落点,显式通知 controller 这是「真正的用户拖动」,避免靠 windowDidMove
+                // 猜测而被动画晚到事件误判。
                 window?.performDrag(with: down)
+                onDragEnded?()
             }
         }
 
@@ -108,11 +113,13 @@ struct TitleDoubleClickHit: NSViewRepresentable {
     func makeNSView(context: Context) -> HitView {
         let v = HitView()
         v.onDoubleClick = onDoubleClick
+        v.onDragEnded = onDragEnded
         return v
     }
 
     func updateNSView(_ nsView: HitView, context: Context) {
         nsView.onDoubleClick = onDoubleClick
+        nsView.onDragEnded = onDragEnded
     }
 }
 

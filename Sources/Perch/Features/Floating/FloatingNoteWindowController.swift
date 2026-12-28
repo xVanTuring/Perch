@@ -12,14 +12,17 @@ final class FloatingNoteWindowController: NSObject, NSWindowDelegate {
     private let onRequestDelete: () -> Void
     private let onRequestArchive: () -> Void
     private let onBecameKey: () -> Void
-    private let onUserMoveEnded: () -> Void
+    private let onUserMoveEnded: (_ isDrag: Bool) -> Void
     private var window: NSWindow?
     /// 拖动/缩放期间会高频回调,debounce 250ms 避免每像素一次 SQL 写。
     private var pendingFrameSave: DispatchWorkItem?
     /// `animateFrame` 期间为 true,让 windowDidMove/Resize 知道这次位移是 registry
     /// 自动重排引发的,不要当成用户拖动触发模式 reflow,免得无限循环。
     private var isAnimating = false
-    /// 真正的用户拖动结束信号:windowDidMove 高频回调,用 debounce 200ms 攒一次。
+    /// 递增代次:连续两次 `animateFrame` 重叠时,前一次动画的 completion 不得把
+    /// 后一次仍在进行的 `isAnimating` 提前清零。
+    private var animationGeneration: Int = 0
+    /// 真正的用户缩放结束信号:windowDidResize 高频回调,用 debounce 200ms 攒一次。
     private var pendingUserMove: DispatchWorkItem?
     /// 两道「抑制窗」的 CACurrentMediaTime 截止点。windowDidMove/Resize 高频回调,
     /// 但并非每次位移都是用户拖动 —— 程序化 setFrame(初始摆位、系统拔屏搬窗)也会
@@ -54,7 +57,7 @@ final class FloatingNoteWindowController: NSObject, NSWindowDelegate {
         onRequestDelete: @escaping () -> Void,
         onRequestArchive: @escaping () -> Void = {},
         onBecameKey: @escaping () -> Void = {},
-        onUserMoveEnded: @escaping () -> Void = {}
+        onUserMoveEnded: @escaping (_ isDrag: Bool) -> Void = { _ in }
     ) {
         self.note = note
         self.initialLevel = initialLevel
@@ -150,6 +153,8 @@ final class FloatingNoteWindowController: NSObject, NSWindowDelegate {
     /// 读到的是切换后的大小,不会拿到动画中途的帧。
     func animateFrame(_ frame: NSRect, completion: (() -> Void)? = nil) {
         guard let w = window else { completion?(); return }
+        animationGeneration &+= 1
+        let gen = animationGeneration
         isAnimating = true
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = 0.28
@@ -158,8 +163,9 @@ final class FloatingNoteWindowController: NSObject, NSWindowDelegate {
             w.animator().setFrame(frame, display: true)
         }, completionHandler: { [weak self] in
             // 加一拍延迟,等最后一次 windowDidMove 跑完再清 flag。
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                self?.isAnimating = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                guard let self, self.animationGeneration == gen else { return }
+                self.isAnimating = false
                 completion?()
             }
         })
@@ -194,6 +200,9 @@ final class FloatingNoteWindowController: NSObject, NSWindowDelegate {
                 },
                 onPickSize: { [weak self] size in
                     self?.applyPresetSize(size)
+                },
+                onDragEnded: { [weak self] in
+                    self?.handleUserDragEnded()
                 }
             )
             .environment(\.managedObjectContext, context)
@@ -321,7 +330,7 @@ final class FloatingNoteWindowController: NSObject, NSWindowDelegate {
             try? context.save()
             let target = NSRect(x: current.minX, y: topY - Self.collapsedHeight,
                                 width: size.width, height: Self.collapsedHeight)
-            animateFrame(target) { [weak self] in self?.onUserMoveEnded() }
+            animateFrame(target) { [weak self] in self?.onUserMoveEnded(false) }
         } else {
             let target = NSRect(x: current.minX, y: topY - size.height,
                                 width: size.width, height: size.height)
@@ -330,7 +339,7 @@ final class FloatingNoteWindowController: NSObject, NSWindowDelegate {
             try? context.save()
             // 动画到位后触发 reflow —— tile/stack 模式下其它窗按新尺寸重新对齐。
             // normal 模式 onUserMoveEnded 是 no-op。
-            animateFrame(target) { [weak self] in self?.onUserMoveEnded() }
+            animateFrame(target) { [weak self] in self?.onUserMoveEnded(false) }
         }
     }
 
@@ -441,11 +450,22 @@ final class FloatingNoteWindowController: NSObject, NSWindowDelegate {
 
     func windowDidMove(_ notification: Notification) {
         scheduleFrameSave()
-        scheduleUserMoveCallback()
     }
     func windowDidResize(_ notification: Notification) {
         scheduleFrameSave()
         scheduleUserMoveCallback()
+    }
+
+    /// 标题条 `performDrag` 返回后由 `TitleDoubleClickHit` 直接调用:
+    /// 此时窗口已落在用户松手的最终位置,立刻取消可能排队中的 resize debounce、
+    /// 保存 frame 并以 `isDrag: true` 通知 registry。
+    private func handleUserDragEnded() {
+        pendingUserMove?.cancel()
+        if !isFrameSaveSuppressed {
+            flushFrameSave()
+        }
+        guard !isUserMoveSuppressed else { return }
+        onUserMoveEnded(true)
     }
     /// 浮窗变成 key window —— 用户点击它/系统给它焦点。stack 模式下让 registry
     /// 把它挪到 cascade 最下方。
@@ -477,7 +497,7 @@ final class FloatingNoteWindowController: NSObject, NSWindowDelegate {
         pendingUserMove?.cancel()
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
-            // 抑制窗内(初始摆位 / 刚发生屏拓扑变化系统在搬窗)不当作用户移动结束,
+            // 抑制窗内(初始摆位 / 刚发生屏拓扑变化系统在搬窗)不当作用户操作结束,
             // 免得把归属显示器记忆改写掉。
             if self.isUserMoveSuppressed { return }
             // 鼠标还按着 → 用户没真松手,推到下一拍再看。
@@ -485,7 +505,7 @@ final class FloatingNoteWindowController: NSObject, NSWindowDelegate {
                 self.scheduleUserMoveCallback()
                 return
             }
-            self.onUserMoveEnded()
+            self.onUserMoveEnded(false)
         }
         pendingUserMove = work
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(200), execute: work)

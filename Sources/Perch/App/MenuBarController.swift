@@ -375,6 +375,34 @@ final class MenuBarController: NSObject {
             item.state = (floating.layoutMode == mode) ? .on : .off
             layoutSub.addItem(item)
         }
+        if floating.layoutMode != .normal {
+            layoutSub.addItem(.separator())
+            layoutSub.addItem(.sectionHeader(title: L.t(.layoutPositionSection)))
+            let activeAnchor = floating.currentLayoutAnchor
+            for anchor in LayoutAnchor.allCases {
+                let item = NSMenuItem(
+                    title: anchor.label,
+                    action: #selector(setLayoutAnchor(_:)),
+                    keyEquivalent: ""
+                )
+                item.target = self
+                item.representedObject = anchor.rawValue
+                item.image = NSImage(systemSymbolName: anchor.icon, accessibilityDescription: nil)
+                item.state = (activeAnchor == anchor) ? .on : .off
+                layoutSub.addItem(item)
+            }
+            if floating.isStackCustomPosition {
+                let customItem = NSMenuItem(
+                    title: L.t(.layoutPosCustom),
+                    action: nil,
+                    keyEquivalent: ""
+                )
+                customItem.image = NSImage(systemSymbolName: "hand.draw", accessibilityDescription: nil)
+                customItem.state = .on
+                customItem.isEnabled = false
+                layoutSub.addItem(customItem)
+            }
+        }
         layoutItem.submenu = layoutSub
         menu.addItem(layoutItem)
 
@@ -445,6 +473,12 @@ final class MenuBarController: NSObject {
         guard let raw = sender.representedObject as? String,
               let mode = LayoutMode(rawValue: raw) else { return }
         floating.setLayoutMode(mode)
+    }
+
+    @objc private func setLayoutAnchor(_ sender: NSMenuItem) {
+        guard let raw = sender.representedObject as? String,
+              let anchor = LayoutAnchor(rawValue: raw) else { return }
+        floating.setLayoutAnchor(anchor)
     }
 
     @objc private func moveAllToDisplay(_ sender: NSMenuItem) {
