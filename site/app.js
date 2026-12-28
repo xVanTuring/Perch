@@ -70,7 +70,7 @@
     "dl.title": "获取 Perch",
     "dl.body": "免费开源。下载已签名、已公证的构建 —— 之后会自动更新。",
     "dl.all": "全部版本",
-    "dl.sponsor": "在 Patreon 赞助支持"
+    "dl.sponsor": "赞助支持开发："
   };
 
   // ---- Japanese strings. ----
@@ -142,7 +142,7 @@
     "dl.title": "Perch を入手",
     "dl.body": "無料・オープンソース。署名・公証済みビルドをダウンロードすれば、以降は自動でアップデートされます。",
     "dl.all": "すべてのリリース",
-    "dl.sponsor": "Patreon で支援する"
+    "dl.sponsor": "開発を支援する："
   };
 
   var TITLES = {

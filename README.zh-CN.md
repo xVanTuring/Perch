@@ -123,8 +123,9 @@ Perch 是一款 macOS 15+ 原生便签 / 速记工具。无 Dock 图标，常驻
 
 ## 赞助支持
 
-Perch 完全免费且开源。如果它对你的日常工作有帮助，欢迎在
-[Patreon](https://www.patreon.com/cw/xvanturing) 上赞助支持后续开发。
+Perch 完全免费且开源。如果它对你的日常工作有帮助，欢迎通过
+[Ko-fi](https://ko-fi.com/xvanturing) 或
+[Patreon](https://www.patreon.com/cw/xvanturing) 赞助支持后续开发。
 
 ---
 

@@ -1,3 +1,4 @@
 # Sponsor links shown by GitHub's "Sponsor" button on the repository page.
-# Using `custom:` so the exact Creator Web URL (/cw/xvanturing) resolves directly.
+# Using `custom:` for Patreon so the exact Creator Web URL (/cw/xvanturing) resolves directly.
+ko_fi: xvanturing
 custom: ["https://www.patreon.com/cw/xvanturing"]
