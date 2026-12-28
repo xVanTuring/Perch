@@ -135,13 +135,13 @@ dist/v1.0.0/
    Sign-In and Security → App-Specific Passwords 生成专用密码：
 
    ```sh
-   xcrun notarytool store-credentials "noticky-notary" \
+   xcrun notarytool store-credentials "zqsd-notary" \
      --apple-id  "<your-apple-id>" \
      --team-id   "T8F5T6HKG8" \
      --password  "<app-specific-password>"
    ```
 
-   脚本默认找 keychain profile `noticky-notary`，可用
+   脚本默认找 keychain profile `zqsd-notary`，可用
    `NOTARY_PROFILE=foo ./scripts/release.sh` 覆盖。
 
 ### 单次发布

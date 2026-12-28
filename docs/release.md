@@ -152,7 +152,7 @@ and telling all existing users to install it by hand.
 ### 6. `notarytool` keychain profile
 
 ```sh
-xcrun notarytool store-credentials noticky-notary \
+xcrun notarytool store-credentials zqsd-notary \
     --apple-id <your@apple.id> \
     --team-id T8F5T6HKG8 \
     --password <app-specific-password>
@@ -163,7 +163,7 @@ app-specific one at <https://appleid.apple.com/account/manage> →
 Sign-In and Security → App-Specific Passwords (any label works, e.g.
 `notarytool-noticky`). `store-credentials` validates against Apple and
 stores the trio in the login keychain under the profile name
-`noticky-notary`. The release script never sees the password.
+`zqsd-notary`. The release script never sees the password.
 
 Override the profile name with `NOTARY_PROFILE=foo ./scripts/release.sh ...`.
 
@@ -220,7 +220,7 @@ bump.
     Utility) leaves AppleDouble `._File` siblings inside the bundle
     and breaks the code-signature seal.
 12. **Submit to Apple notary**
-    (`xcrun notarytool submit --keychain-profile noticky-notary --wait`)
+    (`xcrun notarytool submit --keychain-profile zqsd-notary --wait`)
     — blocks until the verdict comes back, typically 1–5 minutes.
 13. **Staple** the notary ticket so Gatekeeper can verify offline.
 14. **Re-zip** the stapled app (the pre-notary zip didn't carry the
@@ -261,7 +261,7 @@ and re-run. If the cert is missing, see one-time setup §3.
 ### Notarization rejected
 
 ```sh
-xcrun notarytool log <submission-id> --keychain-profile noticky-notary
+xcrun notarytool log <submission-id> --keychain-profile zqsd-notary
 ```
 
 Common causes:

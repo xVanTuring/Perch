@@ -150,13 +150,13 @@ Full step-by-step, one-time setup, and troubleshooting live in
    App-Specific Passwords:
 
    ```sh
-   xcrun notarytool store-credentials "noticky-notary" \
+   xcrun notarytool store-credentials "zqsd-notary" \
      --apple-id  "<your-apple-id>" \
      --team-id   "T8F5T6HKG8" \
      --password  "<app-specific-password>"
    ```
 
-   The script defaults to keychain profile `noticky-notary`; override with
+   The script defaults to keychain profile `zqsd-notary`; override with
    `NOTARY_PROFILE=foo ./scripts/release.sh`.
 
 ### Per release

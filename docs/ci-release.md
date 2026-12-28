@@ -108,7 +108,7 @@ rm -f sparkle_ed_private_key           # don't leave the private key on disk
 ### 6–8. Apple ID notarization credentials
 
 Notarization uses your Apple ID + an **app-specific password** (the same trio
-`scripts/release.sh` uses for its local `noticky-notary` notarytool profile — no
+`scripts/release.sh` uses for its local `zqsd-notary` notarytool profile — no
 Admin role or API-key permission needed).
 
 Create an app-specific password at <https://appleid.apple.com> → Sign-In and

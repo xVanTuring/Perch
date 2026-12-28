@@ -37,7 +37,7 @@ cd "$ROOT"
 
 # ── Project constants ───────────────────────────────────────────────
 TEAM_ID="T8F5T6HKG8"
-NOTARY_PROFILE="${NOTARY_PROFILE:-noticky-notary}"
+NOTARY_PROFILE="${NOTARY_PROFILE:-zqsd-notary}"
 PROVISIONING_PROFILE_NAME="Perch Profile"
 SCHEME="Perch"
 PROJECT="Perch.xcodeproj"
@@ -500,7 +500,11 @@ def split_langs(md):
     return [(lang.lower(), chunk) for lang, chunk in zip(it, it) if chunk.strip()]
 
 # "View full release on GitHub" footer, localized to the section's language.
-FOOTER = {'en': 'View full release on GitHub →', 'zh': '在 GitHub 查看完整更新 →'}
+FOOTER = {
+    'en': 'View full release on GitHub →',
+    'zh': '在 GitHub 查看完整更新 →',
+    'ja': 'GitHub でリリースノート全文を見る →',
+}
 
 def build_description(lang, chunk):
     notes_html = md_to_html(chunk)
