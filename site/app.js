@@ -57,8 +57,8 @@
     "g.icloud.title": "可选 iCloud 同步",
     "g.icloud.body": "默认关闭。开启后走 NSPersistentCloudKitContainer 跨 Mac 实时同步。已验证中国区 iCloud。",
 
-    "g.l10n.title": "中英双语",
-    "g.l10n.body": "内置英文与简体中文。默认跟随系统语言，也可在 Settings → General 强制指定。",
+    "g.l10n.title": "多语言支持",
+    "g.l10n.body": "内置英文、简体中文与日文。默认跟随系统语言，也可在设置 → 通用中自由切换。",
 
     "g.safety.title": "数据安全优先",
     "g.safety.body": "存储加载失败时 Perch 绝不静默销毁 —— 会把 sqlite/shm/wal 三件套备份到桌面并弹窗提示后再退出。",
@@ -71,6 +71,83 @@
     "dl.all": "全部版本"
   };
 
+  // ---- Japanese strings. ----
+  var JA = {
+    "nav.features": "機能",
+    "nav.download": "ダウンロード",
+
+    "hero.eyebrow": "ネイティブ · メニューバー常駐 · macOS 15+",
+    "hero.title": "メニューバーに常駐する付箋アプリ。",
+    "hero.lede": "macOS ネイティブの付箋とクイックキャプチャ —— グローバルショートカット、複数フローティングウィンドウ、Markdown、任意で使える iCloud 同期。Dock アイコンなしですっきり使えます。",
+    "hero.download": "macOS 版をダウンロード",
+    "hero.github": "GitHub で見る",
+    "hero.req": "macOS 15.0 以降が必要 · 無料・オープンソース · Sparkle で自動アップデート",
+
+    "f.float.title": "フローティング付箋",
+    "f.float.body": "6 色のカラーパレットと 3 つのレイアウトモード。ピン留めしたノートは次回起動時に自動で復元され、アプリを終了しても作業状態を失いません。",
+    "f.float.li1": "<b>フリー</b> —— 画面上の好きな位置に配置。",
+    "f.float.li2": "<b>スタック</b> —— 階段状に重ねて表示。選んだノートが最前面・最下部へスライドします。",
+    "f.float.li3": "<b>タイル</b> —— 自動でグリッド状に整列。ドラッグするだけで並び替え可能。",
+    "f.float.li4": "常に最前面表示（メニューバーまたはグローバルショートカットで切替）、ダブルクリックで折りたたみ、非アクティブ時の半透明化。",
+
+    "f.tile.title": "整列、並び替え、ひと目で把握",
+    "f.tile.body": "タイルモードは開いているすべてのノートを自動でグリッドに並べます。1 枚ドラッグすれば残りが自動で再配置され、ボード全体をひと目で見渡せます。",
+
+    "f.menu.title": "すべての操作をワンクリックで",
+    "f.menu.body": "Perch はメニューバーに常駐し、Dock アイコンも不要なメニューバー表示もありません。新規ノート、最近のノート、一括表示／非表示、管理ウィンドウ、レイアウト、設定にすぐアクセスできます。",
+    "f.menu.li1": "最近のノートをメニュー内に一覧表示 —— クリックですぐ開けます。",
+    "f.menu.li2": "<b>すべてのメモを表示／隠す</b>で作業中の付箋を一括で出し入れ。",
+    "f.menu.li3": "100% ネイティブの AppKit + SwiftUI —— 軽量・高速で Electron 不使用。",
+
+    "f.capture.title": "どこからでもクイックキャプチャ",
+    "f.capture.body": "グローバルショートカット（初期値 ⌘⇧N、自由にカスタマイズ可能）でどのアプリからでも入力ウィンドウを呼び出せます。アクセシビリティ API で選択テキストを取り込むことも、クリップボードや白紙から始めることもできます。",
+    "f.capture.li1": "<b>アクセシビリティ + ホワイトリスト</b> —— 最前面アプリの選択テキストをバンドル ID ごとに取得。",
+    "f.capture.li2": "<b>クリップボードのみ</b> —— アクセシビリティを使わずクリップボード内容を自動入力。",
+    "f.capture.li3": "<b>無効</b> —— ひらめきをすぐ書き留められる空白ウィンドウを開きます。",
+
+    "f.md.title": "リアルタイム Markdown エディタ",
+    "f.md.body": "入力と同時にインラインで Markdown を描画 —— モード切替も編集用のダブルクリックも不要で、見る画面そのまま編集できます。プレーンテキストでも違和感なく使えます。",
+    "f.md.li1": "<b>WYSIWYG</b> —— 見出し、太字、リスト、引用を入力しながらリアルタイム表示。",
+    "f.md.li2": "コードブロックのシンタックスハイライト、インライン画像、LaTeX 数式に対応。",
+    "f.md.li3": "<b>タスクリスト</b> —— <code>- [ ]</code> チェックボックスと、タイトルバー上の進捗リング。",
+    "f.md.li4": "グローバルフォントサイズ（12–24）をすべてのウィンドウに即時反映。",
+
+    "g.manager.title": "管理ウィンドウ",
+    "g.manager.body": "ネイティブなサイドバーでグループ、未分類、アーカイブ、ゴミ箱を整理。ドラッグでグループ移動、全文検索、右クリックでの名前変更・移動、複数選択の一括操作に対応。",
+
+    "g.tasks.title": "すべてのタスクをひとまとめに",
+    "g.tasks.body": "全ノートから未完了のタスクを集約し、ノートごとに一覧表示します。チェックを入れると元のノートへ即座に反映され、開いている付箋もリアルタイム更新。サブタスクが残っている親タスクは文脈を保つため表示され続けます。",
+
+    "g.trash.title": "ソフト削除とゴミ箱",
+    "g.trash.body": "削除したノートはゴミ箱へ移動します。指定日数（初期値 30 日、7–365 日で設定可能）を過ぎた項目は起動時に自動削除 —— macOS のメモやメールと同じ感覚です。",
+
+    "g.io.title": "インポート・エクスポート・バックアップ",
+    "g.io.body": "単体・一括の Markdown エクスポートに加え、ライブラリ全体の SQLite / Markdown エクスポートとインポートに対応。UUID で重複をスキップするため安全に復元できます。",
+
+    "g.icloud.title": "任意で使える iCloud 同期",
+    "g.icloud.body": "初期設定ではオフ。オンにすると複数の Mac 間でノートを同期できます。",
+
+    "g.l10n.title": "多言語対応",
+    "g.l10n.body": "英語・簡体字中国語・日本語を内蔵。システム言語に自動追従するほか、「設定 → 一般」から手動で切り替えられます。",
+
+    "g.safety.title": "データ安全を最優先",
+    "g.safety.body": "データベースの読み込みに失敗しても無断で消去しません。sqlite / shm / wal 一式をデスクトップにバックアップし、通知してから終了します。",
+
+    "g.oss.title": "無料・オープンソース",
+    "g.oss.body": "署名・公証済みの完全オープンソース。Sparkle による自動アップデートに対応。macOS 15+。",
+
+    "dl.title": "Perch を入手",
+    "dl.body": "無料・オープンソース。署名・公証済みビルドをダウンロードすれば、以降は自動でアップデートされます。",
+    "dl.all": "すべてのリリース"
+  };
+
+  var TITLES = {
+    en: "Perch — Native macOS sticky notes",
+    zh: "Perch — macOS 原生便签",
+    ja: "Perch — macOS ネイティブ付箋アプリ"
+  };
+  var HTML_LANG = { en: "en", zh: "zh-CN", ja: "ja" };
+  var DICTS = { zh: ZH, ja: JA };
   var KEYS = Object.keys(ZH);
   var EN = {};
   var nodesByKey = {};
@@ -83,37 +160,45 @@
   });
 
   function apply(lang) {
-    var dict = lang === "zh" ? ZH : EN;
+    if (lang !== "zh" && lang !== "ja") lang = "en";
+    var dict = DICTS[lang] || EN;
     KEYS.concat(Object.keys(EN)).forEach(function (k) {
-      var val = (lang === "zh" ? ZH[k] : EN[k]);
+      var val = dict[k];
       if (val == null) val = EN[k];
       (nodesByKey[k] || []).forEach(function (el) { el.innerHTML = val; });
     });
-    document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+    document.documentElement.lang = HTML_LANG[lang] || "en";
     document.documentElement.setAttribute("data-lang", lang);
-    var btn = document.getElementById("langToggle");
-    if (btn) {
-      btn.textContent = lang === "zh" ? "EN" : "中文";
-      btn.setAttribute("aria-label", lang === "zh" ? "Switch to English" : "切换到中文");
-    }
+    if (TITLES[lang]) document.title = TITLES[lang];
+    document.querySelectorAll("#langSwitch button[data-set-lang]").forEach(function (btn) {
+      var active = btn.getAttribute("data-set-lang") === lang;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
     try { localStorage.setItem("noticky-lang", lang); } catch (e) {}
   }
 
   function initialLang() {
+    var param = "";
+    try { param = new URLSearchParams(location.search).get("lang") || ""; } catch (e) {}
+    param = param.toLowerCase();
+    if (param === "ja" || param === "zh" || param === "en") return param;
     var saved;
     try { saved = localStorage.getItem("noticky-lang"); } catch (e) {}
-    if (saved === "zh" || saved === "en") return saved;
-    return (navigator.language || "").toLowerCase().indexOf("zh") === 0 ? "zh" : "en";
+    if (saved === "ja" || saved === "zh" || saved === "en") return saved;
+    var nav = (navigator.language || "").toLowerCase();
+    if (nav.indexOf("ja") === 0) return "ja";
+    if (nav.indexOf("zh") === 0) return "zh";
+    return "en";
   }
 
   apply(initialLang());
 
-  var toggle = document.getElementById("langToggle");
-  if (toggle) {
-    toggle.addEventListener("click", function () {
-      apply(document.documentElement.getAttribute("data-lang") === "zh" ? "en" : "zh");
+  document.querySelectorAll("#langSwitch button[data-set-lang]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      apply(btn.getAttribute("data-set-lang"));
     });
-  }
+  });
 
   // ---- Resolve the latest release: real .dmg URL + version label. ----
   fetch("https://api.github.com/repos/xVanTuring/Perch/releases/latest", {

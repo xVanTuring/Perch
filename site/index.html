@@ -31,7 +31,7 @@
   "description": "Native macOS sticky notes and quick capture — menubar-resident, global hotkey, multi-window floats, Markdown, optional iCloud sync.",
   "url": "https://xvanturing.github.io/Perch/",
   "downloadUrl": "https://github.com/xVanTuring/Perch/releases/latest",
-  "softwareVersion": "1.2.3",
+  "softwareVersion": "2.13.0",
   "screenshot": "https://xvanturing.github.io/Perch/screenshots/manage-all-note.png",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -51,7 +51,11 @@
       <a href="#features" data-i18n="nav.features">Features</a>
       <a href="#download" data-i18n="nav.download">Download</a>
       <a href="https://github.com/xVanTuring/Perch" target="_blank" rel="noopener">GitHub</a>
-      <button id="langToggle" class="lang-toggle" type="button" aria-label="Switch language">中文</button>
+      <div id="langSwitch" class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-set-lang="en">EN</button>
+        <button type="button" data-set-lang="zh">中文</button>
+        <button type="button" data-set-lang="ja">日本語</button>
+      </div>
     </nav>
   </div>
 </header>
@@ -174,8 +178,8 @@
         <p data-i18n="g.icloud.body">Off by default. Once enabled, live cross-Mac sync via NSPersistentCloudKitContainer. Verified with China iCloud.</p>
       </div>
       <div class="card">
-        <h3 data-i18n="g.l10n.title">Bilingual</h3>
-        <p data-i18n="g.l10n.body">Bundled English and Simplified Chinese. Follows the system locale, or force it in Settings → General.</p>
+        <h3 data-i18n="g.l10n.title">Multilingual</h3>
+        <p data-i18n="g.l10n.body">Bundled English, Simplified Chinese, and Japanese. Follows the system locale, or pick a language in Settings → General.</p>
       </div>
       <div class="card">
         <h3 data-i18n="g.safety.title">Data safety first</h3>
