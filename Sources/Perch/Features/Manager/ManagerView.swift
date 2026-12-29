@@ -57,6 +57,8 @@ struct ManagerView: View {
     @State private var menuVisibilityToken = 0
     /// 图片面板 popover 的开关(toolbar 上的相机按钮)。
     @State private var showNoteImages = false
+    /// 刚在这里新建、编辑器还没拿到光标的笔记。编辑器建好后清掉,之后再选回它不抢焦点。
+    @State private var noteToFocus: Note.ID?
     /// 冲突对比窗口的开关(选中的是同步冲突副本时 toolbar 上出现)。
     @State private var comparingConflict = false
     /// 同步开着才在工具栏显示选中便签的同步状态。用 @AppStorage 是为了在设置里
@@ -305,7 +307,9 @@ struct ManagerView: View {
             } else if selection.count == 1,
                let id = selection.first,
                let note = allNotes.first(where: { $0.id == id && !$0.isDeleted }) {
-                NoteDetailView(note: note, floating: floating)
+                NoteDetailView(note: note, floating: floating,
+                               autoFocus: noteToFocus == note.id,
+                               onFocused: { noteToFocus = nil })
                     // 按 note.id 绑定详情子树 identity:切到另一条便签时整个编辑器重建,
                     // 撤销历史、查找状态、滚动位置都从新便签开始,不会带着上一条的。
                     // (旧引擎时代这里还防过「回写 binding 指向上一条便签」的串笔记 bug;
@@ -397,6 +401,11 @@ struct ManagerView: View {
         let note = Note.create(in: context)
         note.group = selectedNote?.group
         try? context.save()
+        // 从任务 / 归档 / 回收站视图点新建时,也要切回笔记详情。
+        viewingTasks = false
+        viewingArchive = false
+        viewingTrash = false
+        noteToFocus = note.id
         selection = [note.id]
     }
 
@@ -1101,6 +1110,8 @@ private struct ArchiveRow: View {
 private struct NoteDetailView: View {
     @ObservedObject var note: Note
     let floating: FloatingNotesRegistry
+    let autoFocus: Bool
+    let onFocused: () -> Void
     @Environment(\.managedObjectContext) private var context
 
     var body: some View {
@@ -1124,7 +1135,9 @@ private struct NoteDetailView: View {
                             try? context.save()
                         }
                     ),
-                    documentId: note.id.uuidString
+                    documentId: note.id.uuidString,
+                    autoFocus: autoFocus,
+                    onFocused: onFocused
                 )
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)

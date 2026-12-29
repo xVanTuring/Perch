@@ -12,6 +12,9 @@ struct MarkdownEngineNoteEditor: View {
     @Binding var text: String
     /// 便签 id(UUID 字符串)。粘贴的图片记在这条便签名下,便签被永久删除时据此清理。
     let documentId: String
+    /// 编辑器建好后直接把光标放进去(新建的空笔记)。只在建视图时看一次。
+    var autoFocus = false
+    var onFocused: () -> Void = {}
 
     /// 跟 Settings → 便签的字号同步;改设置时已打开的编辑器经 updateNSView 当场换。
     @AppStorage(SettingsKey.noteFontSize) private var noteFontSize: Int = 14
@@ -26,7 +29,9 @@ struct MarkdownEngineNoteEditor: View {
                 text: $text,
                 ownerNoteID: UUID(uuidString: documentId),
                 fontSize: CGFloat(noteFontSize),
-                find: find
+                find: find,
+                autoFocus: autoFocus,
+                onFocused: onFocused
             )
         }
     }
@@ -38,6 +43,8 @@ private struct NoteEditorView: NSViewRepresentable {
     let ownerNoteID: UUID?
     let fontSize: CGFloat
     let find: NoteFindController
+    let autoFocus: Bool
+    let onFocused: () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
 
@@ -73,6 +80,14 @@ private struct NoteEditorView: NSViewRepresentable {
         let scroll = editor.makeScrollView()
         editor.setText(text)
         coordinator.lastText = text
+        if autoFocus {
+            // 刚创建时还没进窗口,等这一轮布局结束再抢焦点。
+            DispatchQueue.main.async { [weak editor, onFocused] in
+                guard let editor, let window = editor.window else { return }
+                window.makeFirstResponder(editor)
+                onFocused()
+            }
+        }
         return scroll
     }
 
